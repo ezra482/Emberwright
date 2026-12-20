@@ -2,28 +2,6 @@
 
 一个 **单文件、零外部依赖、可完全离线游玩** 的网页小游戏。整个游戏就是 `index.html` 一个文件：HTML + CSS + JavaScript + 内联 SVG + Web Audio 全部内联，没有 CDN、没有外链图片 / 字体、没有账号、没有联网功能。
 
-- 官方在线试玩：<https://forge-tribute-game.app.workbuddy.host/?sharecode=GPNMAZCWKC>
-- 好记短链：<https://v.gd/forgetax>
-- \*\*本仓库 GitHub Pages（开启 Pages 后生效）：<https://ezr482.github.io/Emberwright/\*\*（若> GitHub 自动转为小写，用 `https://ezr482.github.io/emberwright/`）
-- 当前版本：v1.9.4 · 署名 Emberwright
-
-## 三步上线（GitHub Pages）
-
-1. 登录 GitHub → 右上角 **+** → **New repository**。
-   - 仓库名填 `Emberwright`（或任意名字），选择 **Public**（免费版 Pages 需要公开仓库），**不要**勾选 Add README。
-   - 想要更短的地址，可把仓库名填成 `<你的用户名>.github.io`，这时得到的是用户站点。
-2. 把本目录里的 **4 个文件** 全部上传到仓库根目录（网页端可直接拖拽上传，`.nojekyll` 是隐藏文件，别漏）：
-   - `index.html` —— 游戏本体
-   - `README.md` —— 本说明
-   - `LICENSE.md` —— 原创部分的非商业许可说明
-   - `.nojekyll` —— 空文件，让 GitHub 跳过 Jekyll 构建
-3. 仓库 **Settings** → 左侧 **Pages** → **Build and deployment** → **Source** 选 **Deploy from a branch** → **Branch** 选 `main`、目录选 `/ (root)` → **Save**。  
-   等 1–10 分钟，访问项目站点 `https://ezr482.github.io/Emberwright/`（通用格式为 `https://<用户名>.github.io/<仓库名>/`；若仓库名是 `<用户名>.github.io` 则为用户站点 `https://<用户名>.github.io/`）。
-
-之后改游戏只需替换仓库里的 `index.html` 并 push，Pages 会自动更新。
-
-**想要自己的域名**：Pages 设置里有 **Custom domain**，填入你自己的域名并按提示在域名服务商加一条 CNAME 记录即可，还能勾选 Enforce HTTPS。这是比第三方短链更彻底的「自己的地址」。
-
 ## 与官方在线版的差别
 
 |    | 官方在线版              | 本 GitHub Pages 版                            |
