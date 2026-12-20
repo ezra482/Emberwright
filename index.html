@@ -1,0 +1,2876 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>铸剑纳贡 · ForgeTax 致敬复刻</title>
+<style>
+:root{
+  --bg:#0a090b; --panel:#151215; --panel2:#1c181c; --line:#342c2b;
+  --ember:#ff8a3c; --ember2:#ffd08a; --iron:#9aa3ad; --text:#ece3d7;
+  --muted:#8b8078; --red:#d94b42; --green:#63c07d; --gold:#e9bb4d;
+  --dragon:#a8322c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:13px;line-height:1.5}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 0%, rgba(255,110,40,.10), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 5% 90%, rgba(120,30,20,.10), transparent 70%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.009) 0 1px,transparent 1px 3px),
+    #0a090b;
+}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.serif{font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif}
+#app{max-width:1500px;margin:0 auto;padding:14px 18px 40px}
+
+/* ---------- 顶栏 ---------- */
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 18px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#1b1517,#120f11);border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,180,100,.06)}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand b{font-size:21px;letter-spacing:5px;color:var(--ember2);text-shadow:0 0 18px rgba(255,140,60,.45)}
+.brand span{font-size:10px;letter-spacing:3px;color:var(--muted)}
+.hstat{display:flex;flex-direction:column;gap:3px;padding:0 16px;border-left:1px solid var(--line);min-width:96px}
+.hstat label{font-size:10px;letter-spacing:2px;color:var(--muted)}
+.hstat b{font-size:16px;font-weight:600;letter-spacing:1px}
+.hstat b.hot{color:var(--ember2)}
+.hstat b.warn{color:var(--red)}
+.fury{display:flex;gap:5px;align-items:center;height:22px}
+.fury i{width:15px;height:15px;border-radius:50%;border:2px solid #5a3a34;background:#241a1a;display:inline-block;transition:.3s}
+.fury i.on{background:var(--dragon);border-color:#ff7a5c;box-shadow:0 0 12px rgba(217,75,66,.8)}
+.spacer{flex:1}
+.hbtns{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.hbtn{padding:7px 12px;border:1px solid var(--line);background:#221c1e;border-radius:5px;font-size:12px;letter-spacing:1px}
+.hbtn:hover{border-color:var(--ember);color:var(--ember2)}
+
+/* ---------- 布局 ---------- */
+.grid{display:grid;grid-template-columns:270px minmax(420px,1fr) 320px;gap:14px;margin-top:14px;align-items:start}
+@media(max-width:1180px){.grid{grid-template-columns:1fr 1fr}.col-right{grid-column:1/-1}.col-mid{grid-column:2}.col-left{grid-column:1}}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.col-left,.col-mid,.col-right{grid-column:1}}
+.card{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),#100e10);border-radius:8px;padding:12px;box-shadow:inset 0 1px 0 rgba(255,180,100,.04),0 4px 18px rgba(0,0,0,.4)}
+.card + .card{margin-top:12px}
+.card h3{margin:0 0 10px;font-size:12px;letter-spacing:3px;color:var(--ember2);font-weight:600;display:flex;align-items:center;gap:8px}
+.card h3 small{margin-left:auto;font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:400}
+.card h3:before{content:"";width:3px;height:13px;background:var(--ember);box-shadow:0 0 8px var(--ember);border-radius:2px}
+
+/* ---------- 剑列表 ---------- */
+.swordlist{display:flex;flex-direction:column;gap:7px}
+.sw{display:flex;align-items:center;gap:9px;padding:7px 8px;border:1px solid #3a3030;background:#1a1618;border-radius:6px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.sw:hover{border-color:var(--ember);background:#241b1a;transform:translateX(2px)}
+.sw.sel{border-color:var(--ember);box-shadow:inset 0 0 0 1px rgba(255,138,60,.35),0 0 14px rgba(255,138,60,.12);background:#2a1e1a}
+.sw svg{flex:0 0 auto}
+.sw .info{flex:1;min-width:0}
+.sw .nm{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw .sub{font-size:10px;color:var(--muted);display:flex;gap:8px;margin-top:2px}
+.sw .val{font-size:12px;color:var(--gold);font-weight:700;white-space:nowrap}
+.sw .tag{font-size:9px;padding:1px 5px;border:1px solid var(--line);border-radius:3px;color:var(--muted)}
+.sw .tag.hot{color:#ffb765;border-color:#7a4a26;background:#2a1a10}
+.sw .tag.cold{color:#7ea7c9;border-color:#2c4a63;background:#101c26}
+.emptyline{color:var(--muted);font-size:11px;padding:10px;text-align:center;border:1px dashed #332b2b;border-radius:6px}
+
+/* ---------- 熔炉 ---------- */
+.furnace{padding:10px;border-radius:6px;border:1px solid #4a2a1a;background:radial-gradient(ellipse at 50% 120%,rgba(255,90,20,.28),rgba(30,16,12,.9) 70%);text-align:center}
+.furnace .flame{font-size:22px;letter-spacing:4px;filter:drop-shadow(0 0 10px #ff6a20)}
+.heatbar{height:8px;border-radius:4px;background:#2a1c18;overflow:hidden;margin:8px 0 4px;border:1px solid #4a2a1a}
+.heatbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd08a,#ff7a25,#e5401c);box-shadow:0 0 10px #ff7a25;transition:width .06s linear}
+.heatmsg{font-size:10px;color:var(--ember2);min-height:16px}
+
+/* ---------- 铁砧 ---------- */
+.anvil{position:relative;border:1px solid #3d3434;border-radius:8px;background:
+   radial-gradient(ellipse 70% 45% at 50% 88%,rgba(255,110,40,.16),transparent 70%),
+   linear-gradient(180deg,#1b1719,#100d0e);padding:14px;text-align:center;min-height:290px;overflow:hidden}
+.anvil.frenzy{border-color:#ff9a45;box-shadow:0 0 45px rgba(255,130,40,.35),inset 0 0 60px rgba(255,120,30,.14);animation:frenzyGlow .5s infinite alternate}
+@keyframes frenzyGlow{from{box-shadow:0 0 30px rgba(255,130,40,.25),inset 0 0 40px rgba(255,120,30,.10)}to{box-shadow:0 0 70px rgba(255,160,60,.55),inset 0 0 80px rgba(255,120,30,.25)}}
+.anvil .stage{display:flex;justify-content:center;align-items:center;height:170px;position:relative}
+.bigsword{filter:drop-shadow(0 0 14px rgba(255,150,60,.35));transition:transform .12s}
+.bigsword.hit{animation:hitShake .28s}
+@keyframes hitShake{0%{transform:rotate(0)}25%{transform:rotate(-5deg) translateY(4px)}60%{transform:rotate(3deg) translateY(-2px)}100%{transform:rotate(0)}}
+.hammer{position:absolute;top:12px;right:22%;font-size:38px;transform-origin:50% 80%;filter:drop-shadow(0 4px 6px #000)}
+.hammer.down{animation:hammerDown .28s ease-in}
+@keyframes hammerDown{0%{transform:rotate(-40deg) translate(-16px,-18px)}70%{transform:rotate(12deg) translate(6px,10px)}100%{transform:rotate(0)}}
+.spark{position:absolute;font-size:15px;pointer-events:none;animation:sparkFly .55s ease-out forwards;color:#ffd27a}
+@keyframes sparkFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+.anvil .placeholder{color:#5d5350;font-size:12px;letter-spacing:2px;line-height:2}
+.anvil .placeholder b{display:block;font-size:30px;color:#463b38;margin-bottom:8px}
+.chargebar{display:flex;gap:3px;justify-content:center;margin:10px 0 4px}
+.chargebar i{width:100%;max-width:26px;height:9px;border:1px solid #4a3a30;background:#241b18;border-radius:2px}
+.chargebar i.on{background:linear-gradient(90deg,#ffb257,#ff6a25);border-color:#ff9a45;box-shadow:0 0 8px #ff7a25}
+.frenzytime{height:5px;background:#2a1c18;border-radius:3px;overflow:hidden;margin:6px 20px 0}
+.frenzytime i{display:block;height:100%;background:linear-gradient(90deg,#ff5a2a,#ffd08a)}
+.chargelabel{font-size:10px;color:var(--muted);letter-spacing:2px}
+
+/* 概率面板 */
+.odds{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
+.odds div{background:#191416;border:1px solid #33292a;border-radius:5px;padding:6px 3px;text-align:center}
+.odds label{display:block;font-size:10px;letter-spacing:1px;margin-bottom:3px}
+.odds b{font-size:15px;font-variant-numeric:tabular-nums}
+.n-break{color:var(--red)}.n-damage{color:#e08a5a}.n-keep{color:var(--muted)}.n-success{color:var(--green)}.n-great{color:var(--gold)}
+.odds .bar{height:3px;background:#2a2022;border-radius:2px;margin-top:4px;overflow:hidden}
+.odds .bar i{display:block;height:100%}
+
+/* 按钮 */
+.btn{padding:8px 12px;border:1px solid #55402f;border-radius:5px;background:linear-gradient(180deg,#2c211c,#1c1512);font-size:12px;letter-spacing:1px;transition:.15s}
+.btn:hover:not(:disabled){border-color:var(--ember);color:var(--ember2);box-shadow:0 0 12px rgba(255,138,60,.2)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,#a9481f,#6d2a12);border-color:#ff9a4a;color:#fff3e2;font-weight:700;font-size:14px;letter-spacing:4px;padding:11px 20px;text-shadow:0 1px 3px #000}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#c85a26,#8a3617);box-shadow:0 0 26px rgba(255,120,40,.5)}
+.btn.bell{background:linear-gradient(180deg,#7a5a1c,#45310e);border-color:#e9bb4d;color:#ffe9ad;font-weight:700;letter-spacing:3px}
+.btn.ghost{background:transparent;border-color:#3a3030;color:var(--muted)}
+.btn.sm{padding:5px 9px;font-size:11px;letter-spacing:0}
+.btnrow{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+
+/* ---------- 贡台 ---------- */
+.offering{border:1px dashed #6a5030;border-radius:6px;background:radial-gradient(ellipse at 50% 100%,rgba(233,187,77,.09),transparent 70%);padding:10px;text-align:center}
+.offering .sum{font-size:24px;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(233,187,77,.35)}
+.offering .quota{font-size:11px;color:var(--muted)}
+.qbar{height:9px;background:#241d16;border:1px solid #4a3a22;border-radius:5px;overflow:hidden;margin:8px 0}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#8a5a1c,#ffd875);box-shadow:0 0 10px #e9bb4d;transition:width .3s}
+.offlist{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:8px 0;min-height:20px}
+.offlist span{font-size:10px;padding:3px 7px;border:1px solid #6a5030;border-radius:12px;background:#241c12;color:#f0d28a}
+
+/* 遗物 */
+.relicshop{display:flex;flex-direction:column;gap:7px}
+.relic{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #3b3040;background:#1a1620;border-radius:6px;cursor:pointer;transition:.15s}
+.relic:hover{border-color:#b98be0;background:#241a2e;transform:translateX(2px)}
+.relic .ic{font-size:20px;width:26px;text-align:center}
+.relic .tx{flex:1;min-width:0}
+.relic .tx b{font-size:12px;color:#d8b6f5;display:block}
+.relic .tx small{font-size:10px;color:var(--muted);display:block;line-height:1.4;margin-top:2px}
+.relic .price{font-size:10px;color:var(--gold);white-space:nowrap}
+.relicslots{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.slot{aspect-ratio:1;border:1px solid #3b3040;border-radius:5px;background:#18141c;display:flex;align-items:center;justify-content:center;font-size:19px;position:relative;cursor:pointer}
+.slot.filled{border-color:#8f63b8;background:#241a30;box-shadow:inset 0 0 12px rgba(160,90,220,.15)}
+.slot.filled:hover:after{content:"✕ 丢弃";position:absolute;inset:0;background:rgba(20,10,20,.9);color:var(--red);font-size:9px;display:flex;align-items:center;justify-content:center}
+.slot small{position:absolute;bottom:1px;right:3px;font-size:8px;color:var(--muted)}
+.oddscmp{font-size:11px;background:#141113;border:1px solid var(--line);border-radius:5px;padding:8px 10px;margin-bottom:8px;color:var(--muted)}
+.oddscmp b{color:var(--ember2);font-variant-numeric:tabular-nums}
+.relicdetail{display:flex;flex-direction:column;gap:4px;max-height:210px;overflow-y:auto}
+.relicdetail .rd{display:flex;align-items:center;gap:8px;padding:5px 7px;border:1px solid #332a38;border-radius:5px;background:#17131b}
+.relicdetail .ri{font-size:15px;width:20px;text-align:center}
+.relicdetail .rt{flex:1;min-width:0}
+.relicdetail .rt b{font-size:11px;color:#d8b6f5;display:block}
+.relicdetail .rt small{font-size:9px;color:var(--muted);display:block;line-height:1.4}
+.relicdetail .rn{font-size:9px;color:#6b6070;white-space:nowrap}
+.relicdetail .rn.hot{color:#a9e0b8}
+.relicdetail::-webkit-scrollbar{width:5px}.relicdetail::-webkit-scrollbar-thumb{background:#4a3a34;border-radius:3px}
+
+/* 商人 / 消耗品 */
+.shopitem{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid #2f3e3d;background:#141b1a;border-radius:6px}
+.shopitem .ic{font-size:17px}
+.shopitem .tx{flex:1;min-width:0}
+.shopitem b{font-size:11px;display:block;color:#9fd8c6}
+.shopitem small{font-size:10px;color:var(--muted)}
+.consumables{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.consumables button{font-size:10px;padding:4px 7px;border:1px solid #2f4a44;border-radius:12px;background:#13201d;color:#9fd8c6}
+.consumables button:hover{border-color:#7fe0bd}
+
+/* 日志 */
+.journal{font-size:11px;max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding-right:4px}
+.journal div{padding:3px 6px;border-left:2px solid #3a3030;background:#141113;color:#9b9089}
+.journal div.break{border-color:var(--red);color:#e8968e;background:#1e1213}
+.journal div.success{border-color:var(--green);color:#a9e0b8}
+.journal div.great{border-color:var(--gold);color:#f0d28a;background:#1e1a12}
+.journal div.sys{border-color:#6a5030;color:#d8bd8a}
+.journal::-webkit-scrollbar{width:5px}.journal::-webkit-scrollbar-thumb{background:#4a3a34;border-radius:3px}
+
+/* 底部提示 */
+footer{margin-top:14px;padding:10px 16px;border:1px solid var(--line);background:#120f11;border-radius:8px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--muted)}
+footer kbd{padding:1px 6px;border:1px solid #4a3e38;border-radius:3px;background:#241e1c;color:var(--ember2);font-family:inherit;font-size:10px}
+#eventbar{flex:1;min-width:220px;color:var(--ember2);letter-spacing:1px}
+
+/* 弹层 */
+.overlay{position:fixed;inset:0;background:rgba(6,4,5,.86);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.overlay.hidden{display:none}
+/* 弹层右上角关闭：固定定位，随弹层出现，不随内容滚动 */
+.xclose{position:fixed;z-index:60;width:40px;height:40px;padding:0;border:1px solid #6a4a30;border-radius:50%;background:#241a15;color:var(--ember2);font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,.65)}
+.xclose:hover,.xclose:focus-visible{border-color:var(--ember);background:#3a2418;color:#ffd9a8;outline:none}
+.xclose.hidden{display:none}
+.modal{width:min(720px,96vw);min-width:0;max-height:88vh;overflow-y:auto;border:1px solid #6a4a30;background:linear-gradient(180deg,#1c1517,#0e0b0d);border-radius:10px;padding:26px 30px;box-shadow:0 0 80px rgba(255,110,40,.18),inset 0 1px 0 rgba(255,180,100,.1)}
+.modal h1{font-size:34px;letter-spacing:12px;margin:0 0 4px;color:var(--ember2);text-shadow:0 0 30px rgba(255,140,60,.5);text-align:center}
+.modal .sub{text-align:center;letter-spacing:5px;font-size:11px;color:var(--muted);margin-bottom:20px}
+.modal p{font-size:13px;color:#c9bfb4;line-height:1.9}
+.modal .quote{border-left:3px solid var(--ember);padding:8px 14px;background:#1a1414;color:#e0cbb4;font-size:13px;line-height:1.9;margin:14px 0}
+.verify{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:12px;background:#141113;border:1px solid var(--line);border-radius:6px;padding:14px;margin:14px 0}
+.verify dt{color:var(--ember2);letter-spacing:1px}
+.verify dd{margin:0;color:#bcb1a7}
+.tagline{display:inline-block;font-size:10px;border:1px solid #6a4a30;color:#e0b47a;padding:2px 8px;border-radius:3px;margin-bottom:12px}
+.center{text-align:center;margin-top:20px}
+.toast{position:fixed;top:22%;left:50%;transform:translateX(-50%);z-index:80;font-size:26px;font-weight:700;letter-spacing:5px;pointer-events:none;text-shadow:0 3px 18px #000,0 0 30px currentColor;animation:toastIn 1.25s ease-out forwards;white-space:nowrap}
+@keyframes toastIn{0%{opacity:0;transform:translate(-50%,18px) scale(.85)}18%{opacity:1;transform:translate(-50%,0) scale(1.06)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-32px) scale(1)}}
+.shake{animation:screenShake .3s}
+@keyframes screenShake{0%,100%{transform:translate(0)}20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
+.notice{font-size:10px;color:#7a6f68;text-align:center;margin-top:12px;line-height:1.7}
+/* 版权与免责声明 */
+.notice.legallink{cursor:pointer;transition:.15s}
+.notice.legallink:hover{color:var(--ember2)}
+.notice.legallink b{color:var(--ember2);font-weight:400;border-bottom:1px dotted #6a4a30}
+.legalbox{border:1px solid #6a4a30;border-left:3px solid var(--ember);background:#1a1413;border-radius:6px;padding:12px 14px;margin:14px 0;font-size:12px;line-height:1.9;color:#d9c9b6}
+.legalbox b{color:var(--ember2)}
+.legal h4{font-size:12px;letter-spacing:2px;color:var(--ember2);margin:18px 0 6px;padding-left:9px;border-left:2px solid var(--ember)}
+.legal ul{margin:6px 0 0;padding-left:20px}
+.legal li{font-size:12px;color:#c2b7ac;line-height:1.9;margin-bottom:4px}
+.legal li b{color:#e9d6bb;font-weight:600}
+.legal .fine{font-size:11px;color:var(--muted);line-height:1.8;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+/* 剑形态 / 皮肤 / 图鉴 */
+.formtag{display:inline-block;font-size:9px;padding:1px 5px;border-radius:3px;border:1px solid #4a3a30;color:#e0b47a;background:#241c12;letter-spacing:0}
+.skinrow{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 14px}
+.skinbtn{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#171316;font-size:10px}
+.skinbtn:hover{border-color:var(--ember)}
+.skinbtn.on{border-color:var(--ember);background:#2a1d15;box-shadow:0 0 12px rgba(255,138,60,.18);color:var(--ember2)}
+.swatches{display:flex;gap:2px}
+.swatches i{width:9px;height:14px;border-radius:2px;display:block}
+.codexgrp{margin-bottom:14px}
+.codexgrp h4{margin:0 0 7px;font-size:12px;letter-spacing:2px;color:var(--ember2);font-weight:500;display:flex;gap:8px;align-items:center}
+.codexgrp h4 small{font-size:10px;color:var(--muted);letter-spacing:0;font-weight:400}
+.codexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.cx{border:1px solid #33292a;border-radius:6px;background:#171316;padding:6px;text-align:center;min-height:78px}
+.cx.got{border-color:#7a5630;background:#211a14}
+.cx svg{display:block;margin:0 auto 3px}
+.cx .cn{font-size:9px;line-height:1.3;color:var(--muted)}
+.cx.got .cn{color:#e0c49a}
+.cx .cl{font-size:8px;color:#6a5d50;margin-top:2px}
+.prismblade{animation:prismFlow 1.8s linear infinite}
+@keyframes prismFlow{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+.finaura{animation:auraPulse 2.4s ease-in-out infinite alternate}
+@keyframes auraPulse{from{opacity:.5}to{opacity:1}}
+.codexstat{font-size:11px;color:var(--muted);background:#141113;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:10px 0}
+.codexstat b{color:var(--ember2)}
+/* ---------- 墙上的契约日历 ---------- */
+.hstatbtn{border:0;border-left:1px solid var(--line);background:transparent;font-family:inherit;color:inherit;cursor:pointer;text-align:left}
+.hstatbtn:hover label,.hstatbtn:hover b.hot{color:var(--ember2)}
+.hstatbtn:focus-visible{outline:1px solid var(--ember);outline-offset:3px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 6px}
+.calweek{font-size:10px;color:var(--muted);text-align:center;letter-spacing:1px;padding-bottom:2px}
+.calday{border:1px solid #33292a;border-radius:6px;background:#171316;padding:7px 3px;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.calday .cd{font-size:12px;font-weight:600;color:var(--muted);line-height:1.2}
+.calday .cq{font-size:9px;color:#8a7b6e;letter-spacing:0;white-space:nowrap}
+.calday .cs{font-size:9px;line-height:1.3;text-align:center;white-space:nowrap}
+.calday.future{opacity:.55}
+.calday.today{border-color:var(--ember);background:#2a1d15;box-shadow:0 0 12px rgba(255,138,60,.2)}
+.calday.today .cd{color:var(--ember2)}
+.calday.paid{border-color:#4a6b4f}
+.calday.paid .cs{color:#a9e0b8}
+.calday.miss{border-color:#7a3a34;background:#1e1213}
+.calday.miss .cs{color:#e8968e}
+.calday.boss{border-color:#8a3a2c}
+.calmark{font-size:8px;color:#e0b47a;border:1px solid #6a4a30;border-radius:3px;padding:0 3px;letter-spacing:0;white-space:nowrap}
+.callegend{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:10px}
+.callegend i{display:inline-block;width:9px;height:9px;border-radius:2px;border:1px solid #4a3a34;vertical-align:-1px;margin-right:4px}
+.calstrip{display:flex;align-items:center;gap:10px;margin-top:10px;padding:7px 12px;border:1px solid var(--line);background:#120f11;border-radius:8px;cursor:pointer;font-size:10px;color:var(--muted)}
+.calstrip:hover{border-color:var(--ember)}
+.calstrip .cslabel{white-space:nowrap;color:var(--ember2);letter-spacing:1px}
+.calstrip .csdays{display:flex;gap:3px;flex:1;min-width:0}
+.calstrip .csdays i{flex:1;height:9px;border-radius:2px;background:#2a2222;border:1px solid #3a2f2c;display:block}
+.calstrip .csdays i.paid{background:#3f6b48;border-color:#5a9068}
+.calstrip .csdays i.miss{background:#7a3a34;border-color:#a05048}
+.calstrip .csdays i.today{border-color:var(--ember);box-shadow:0 0 6px rgba(255,138,60,.5)}
+.calstrip .csdays i.boss{border-color:#8a3a2c}
+.calstrip .csq{white-space:nowrap;color:#d8bd8a}
+/* ---------- 巨龙之战 / 结局 ---------- */
+.battle{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.bside{border:1px solid #4a2a20;background:linear-gradient(180deg,#1d1313,#100b0c);border-radius:8px;padding:12px}
+.bside.dragonside{border-color:#5c2320;background:linear-gradient(180deg,#231010,#120a0a)}
+.bside h4{margin:0 0 6px;font-size:12px;letter-spacing:3px;color:var(--ember2);font-weight:500}
+.bside.dragonside h4{color:#ff8a72}
+.bside .weapon{font-size:12px;color:#e0c49a;margin:5px 0}
+.bside .meta{font-size:10px;color:var(--muted);line-height:1.7}
+.hpbar,.chargebar{height:14px;border:1px solid #5a3a2a;border-radius:7px;background:#2a1a16;overflow:hidden;margin:6px 0 3px}
+.hpbar i,.chargebar i{display:block;height:100%;transition:width .18s linear}
+.hpbar i{background:linear-gradient(90deg,#63c07d,#a8e08a)}
+.dragonside .hpbar i{background:linear-gradient(90deg,#a8322c,#ff7a4a)}
+.chargebar i{background:linear-gradient(90deg,#e9bb4d,#ff5a2c)}
+.hptxt{font-size:10px;color:var(--muted);display:flex;justify-content:space-between}
+.movehint{margin-top:8px;font-size:11px;color:#ffb08a;min-height:18px}
+.blog{background:#100c0d;border:1px solid var(--line);border-radius:6px;padding:9px 12px;height:96px;overflow-y:auto;font-size:11px;line-height:1.8;color:#b6a89c}
+.blog b{color:var(--ember2)}
+.bshield{font-size:11px;color:#8fd8a0;margin-top:5px;min-height:16px}
+.skillbtn{background:linear-gradient(180deg,#4a2a5c,#2a1834);border-color:#a86ce0}
+.guardbtn{border-color:#7fb8d8}
+.btag{display:inline-block;font-size:9px;padding:1px 6px;border:1px solid var(--line);border-radius:3px;color:var(--muted);margin-left:5px}
+.endbadge{display:inline-block;padding:5px 14px;border:1px solid #7a5630;border-radius:20px;background:#241a10;color:var(--ember2);font-size:11px;letter-spacing:2px;margin-bottom:10px}
+.endbtns{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.doorcard{border-color:#5c4320;background:linear-gradient(180deg,#241a10,#120d0a)}
+@media(max-width:780px){
+  .odds{grid-template-columns:repeat(5,1fr)}.modal{padding:18px}.modal h1{font-size:26px;letter-spacing:7px}.battle{grid-template-columns:1fr}
+}
+/* ---------- 窄屏 / 手机触摸适配 ---------- */
+@media(max-width:640px){
+  .overlay{padding:8px}
+  .modal{width:min(720px,calc(100vw - 16px));max-width:calc(100vw - 16px)}
+  html,body{font-size:12px;overflow-x:hidden}
+  #app{padding:8px 8px 30px}
+  header{gap:8px;padding:10px 10px}
+  .brand b{font-size:17px;letter-spacing:2px}
+  .brand span{font-size:9px;letter-spacing:1px}
+  .hstat{min-width:0;flex:1 1 44%;padding:0 6px}
+  .hstat b{font-size:14px}
+  .hbtn{padding:8px 9px;font-size:11px;letter-spacing:0;flex:1 1 44%;min-height:38px}
+  .hstatbtn{min-height:38px}
+  .calgrid{gap:4px}
+  .calday{padding:5px 2px;min-height:62px}
+  .calday .cq,.calday .cs,.calmark{font-size:8px}
+  .calstrip{gap:6px;padding:6px 8px;margin-top:8px}
+  .calstrip .cslabel{font-size:9px;letter-spacing:0}
+  .calstrip .csdays{gap:2px}
+  .calstrip .csdays i{height:8px}
+  .calstrip .csq{font-size:9px}
+  .spacer{display:none}
+  .card{padding:10px}
+  .card h3{font-size:11px;letter-spacing:2px;flex-wrap:wrap}
+  .card h3 small{font-size:9px}
+  .grid{gap:10px;margin-top:10px}
+  .furnace{padding:8px}
+  .furnace .btn.sm,.btn.sm{display:inline-block;margin:3px 2px;min-height:34px}
+  .btn{padding:9px 11px;min-height:40px}
+  .btn.sm{padding:7px 9px}
+  .odds{gap:3px}
+  .odds div{padding:5px 1px}
+  .odds label{font-size:9px;letter-spacing:0}
+  .odds b{font-size:13px}
+  #eventbar{min-width:0}
+  footer{gap:8px;padding:9px 10px;font-size:10px}
+  .overlay{padding:8px}
+  .xclose{width:38px;height:38px;font-size:22px}
+  .modal{width:100%;max-height:92vh;padding:16px 13px;box-sizing:border-box}
+  .modal h1{font-size:22px;letter-spacing:5px}
+  .modal .sub{font-size:10px;letter-spacing:2px}
+  .modal p,.modal .quote,.legal li,.legalbox{font-size:11px}
+  .verify{grid-template-columns:86px 1fr;gap:5px 8px;font-size:11px;padding:10px}
+  .codexgrid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+  .codexgrp h4{font-size:11px;letter-spacing:1px}
+  .skinbtn{padding:7px 8px;min-height:36px}
+  .battle{gap:8px}
+  .bside{padding:9px}
+  .hptxt{flex-wrap:wrap;gap:3px}
+  .blog{height:90px;font-size:10px}
+  .toast{font-size:19px;letter-spacing:2px;max-width:92vw;white-space:normal;text-align:center}
+  .endbtns{gap:7px}
+  .endbtns .btn{flex:1 1 100%}
+}
+/* 手机无物理键盘：弱化快捷键提示 */
+@media(hover:none) and (pointer:coarse){
+  footer kbd{display:none}
+  .hbtn,.btn,.sw,.relic,.shopitem,.skinbtn{min-height:38px}
+}
+.reduce-motion *,.reduce-motion *::before,.reduce-motion *::after{animation-duration:.001s!important;transition-duration:.001s!important}
+/* ---------- v1.9.3 · 数字后缀（M / B / T / E+XX）；第一人称 3D 巨龙巢穴沿用 v1.9.2 ---------- */
+.d3battle{position:relative;width:100%;max-width:100%;box-sizing:border-box;height:min(64vh,540px);min-height:390px;margin:8px 0 4px;border:1px solid #3a221c;border-radius:10px;overflow:hidden;background:#080607;isolation:isolate}
+.d3cam{position:absolute;inset:0;perspective:760px;perspective-origin:50% 44%;overflow:hidden}
+.d3world{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(0)}
+.d3sky{position:absolute;inset:0;transform:translateZ(-900px) scale(2.5);background:
+  radial-gradient(ellipse 60% 48% at 50% 34%,rgba(150,52,28,.42),transparent 72%),
+  radial-gradient(ellipse 90% 60% at 50% 100%,rgba(70,24,16,.55),transparent 70%),
+  linear-gradient(180deg,#0a0809 0%,#170d0d 42%,#241310 72%,#0b0708 100%)}
+.d3sky:after{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 18% 30%,rgba(255,120,40,.10),transparent 26%),
+  radial-gradient(circle at 82% 26%,rgba(255,90,30,.09),transparent 24%);animation:d3ember 9s linear infinite}
+@keyframes d3ember{0%{opacity:.35}50%{opacity:1}100%{opacity:.35}}
+.d3floor{position:absolute;left:-70%;top:53%;width:240%;height:170%;transform-origin:50% 0;transform:rotateX(79deg) translateZ(-40px);
+  background:
+    repeating-linear-gradient(90deg,transparent 0 78px,rgba(255,120,50,.13) 79px 81px),
+    repeating-linear-gradient(0deg,transparent 0 78px,rgba(255,140,60,.10) 79px 81px),
+    radial-gradient(ellipse 70% 60% at 50% 0%,#39201a,#1a0e0c 62%,#0a0606);
+  box-shadow:inset 0 40px 100px rgba(0,0,0,.85)}
+.d3floor:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 40% 55% at 50% 4%,rgba(255,110,30,.30),transparent 70%);animation:d3ember 5s ease-in-out infinite}
+.d3wall{position:absolute;top:-20%;height:150%;width:120%;transform-style:preserve-3d;
+  background:repeating-linear-gradient(0deg,transparent 0 44px,rgba(0,0,0,.42) 45px 48px),
+    linear-gradient(90deg,#0a0708,#2a1613 45%,#140b0b);opacity:.92}
+.d3wall.l{left:-95%;transform:rotateY(66deg) translateZ(-230px)}
+.d3wall.r{right:-95%;transform:rotateY(-66deg) translateZ(-230px)}
+.d3bars{position:absolute;left:12%;top:6%;width:76%;height:72%;transform:translateZ(-430px);
+  background:repeating-linear-gradient(90deg,transparent 0 42px,rgba(20,16,16,.95) 42px 50px);
+  border-top:8px solid #191314;border-bottom:8px solid #191314;opacity:.75;
+  box-shadow:0 0 90px rgba(0,0,0,.9) inset}
+.d3bars:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.75),transparent 40%,rgba(0,0,0,.7))}
+.d3brazier{position:absolute;bottom:22%;width:70px;height:120px;transform-style:preserve-3d}
+.d3brazier.l{left:16%;transform:translateZ(-220px)}
+.d3brazier.r{right:16%;transform:translateZ(-220px)}
+.d3brazier i{position:absolute;left:22px;bottom:26px;width:26px;height:40px;border-radius:50% 50% 45% 45%;
+  background:radial-gradient(ellipse at 50% 70%,#fff0b0,#ff9a30 45%,#e3451c 72%,transparent 78%);
+  filter:blur(2px);box-shadow:0 0 44px 14px rgba(255,110,30,.45);animation:d3flame .5s ease-in-out infinite alternate}
+.d3brazier i:nth-child(2){left:30px;bottom:34px;width:14px;height:26px;animation-duration:.36s;opacity:.8}
+.d3brazier:before{content:"";position:absolute;left:8px;bottom:0;width:54px;height:24px;border-radius:4px;
+  background:linear-gradient(180deg,#4a3a32,#1b1312);box-shadow:0 8px 20px rgba(0,0,0,.8)}
+@keyframes d3flame{from{transform:scaleY(.82) skewX(-6deg);opacity:.72}to{transform:scaleY(1.15) skewX(7deg);opacity:1}}
+/* ---- 巨龙：多层 translateZ 组成体积，SVG 头 / 翼 / 尾 ---- */
+.d3dragon{position:absolute;left:50%;top:9%;width:360px;height:360px;margin-left:-180px;transform-style:preserve-3d;
+  transform:translateZ(-205px);animation:d3idle 4.2s ease-in-out infinite}
+@keyframes d3idle{0%,100%{transform:translateZ(-205px) translateY(0) rotateY(0)}50%{transform:translateZ(-190px) translateY(-9px) rotateY(2deg)}}
+.d3dragon .d3body{position:absolute;left:50%;top:44%;width:230px;height:230px;margin-left:-115px;transform:translateZ(-70px);
+  border-radius:48% 48% 42% 42%;
+  background:radial-gradient(ellipse at 42% 30%,#8e3b2c,#4a1c17 55%,#1d0d0c 88%);
+  box-shadow:inset -30px -20px 60px rgba(0,0,0,.75),0 0 70px rgba(180,40,20,.22)}
+.d3dragon .d3body:after{content:"";position:absolute;inset:18px;border-radius:46%;
+  background:repeating-linear-gradient(115deg,transparent 0 15px,rgba(255,140,80,.10) 16px 18px)}
+.d3dragon .d3neck{position:absolute;left:50%;top:26%;width:96px;height:180px;margin-left:-48px;transform:translateZ(-24px);
+  border-radius:44% 44% 30% 30%;background:linear-gradient(90deg,#26100e,#8a3a2a 42%,#5d231b 75%,#1d0c0b);
+  box-shadow:inset -12px 0 24px rgba(0,0,0,.6)}
+.d3dragon .d3head{position:absolute;left:50%;top:2%;width:230px;height:200px;margin-left:-115px;transform:translateZ(20px);
+  filter:drop-shadow(0 12px 22px rgba(0,0,0,.8));animation:d3head 4.2s ease-in-out infinite}
+@keyframes d3head{0%,100%{transform:translateZ(20px) rotateZ(-1.5deg)}50%{transform:translateZ(32px) rotateZ(1.8deg) translateY(6px)}}
+.d3dragon .d3wing{position:absolute;top:24%;width:250px;height:280px;transform-style:preserve-3d}
+.d3dragon .d3wing.wl{left:-62%;transform:translateZ(-120px) rotateY(28deg);transform-origin:100% 30%;animation:d3wingL 3.6s ease-in-out infinite}
+.d3dragon .d3wing.wr{right:-62%;transform:translateZ(-120px) rotateY(-28deg);transform-origin:0 30%;animation:d3wingR 3.6s ease-in-out infinite}
+.d3dragon .d3wing.wr svg{transform:scaleX(-1)}
+@keyframes d3wingL{0%,100%{transform:translateZ(-120px) rotateY(28deg) rotateZ(-4deg)}50%{transform:translateZ(-100px) rotateY(4deg) rotateZ(9deg)}}
+@keyframes d3wingR{0%,100%{transform:translateZ(-120px) rotateY(-28deg) rotateZ(-4deg)}50%{transform:translateZ(-100px) rotateY(-4deg) rotateZ(-9deg)}}
+.d3dragon .d3tail{position:absolute;left:50%;top:74%;width:280px;height:180px;margin-left:-140px;transform:translateZ(-140px) rotateX(28deg);
+  transform-origin:50% 0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.7))}
+.d3dragon .d3eye{animation:d3eye 3.1s ease-in-out infinite}
+@keyframes d3eye{0%,100%{opacity:.75}45%{opacity:1}50%{opacity:.55}55%{opacity:1}}
+.d3dragon .d3jaw{transform-origin:50% 20%;animation:d3jaw 4.2s ease-in-out infinite}
+@keyframes d3jaw{0%,88%,100%{transform:rotateX(0)}93%{transform:rotateX(14deg)}}
+/* ---- 演出层 ---- */
+.d3breath{position:absolute;left:50%;top:44%;width:120px;height:120px;margin:-60px 0 0 -60px;transform:translateZ(-320px) scale(.4);
+  border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,#fff3c0,#ffae3c 30%,#f05a1c 58%,rgba(150,20,10,.5) 78%,transparent 82%);
+  box-shadow:0 0 60px 30px rgba(255,90,20,.55);filter:blur(3px)}
+.d3beam{position:absolute;left:50%;top:34%;width:26px;height:20px;margin-left:-13px;transform:translateZ(-200px) scaleY(.1);
+  transform-origin:50% 0;opacity:0;pointer-events:none;
+  background:linear-gradient(180deg,#fffbe0,#ffd36a 35%,rgba(255,150,40,.4) 80%,transparent);
+  box-shadow:0 0 40px 18px rgba(255,210,90,.6);filter:blur(2px)}
+.d3shock{position:absolute;left:50%;top:70%;width:200px;height:200px;margin:-100px 0 0 -100px;transform:translateZ(-60px) rotateX(76deg) scale(.1);
+  border:4px solid rgba(255,160,70,.9);border-radius:50%;opacity:0;pointer-events:none;box-shadow:0 0 40px rgba(255,120,40,.6),inset 0 0 40px rgba(255,120,40,.4)}
+.d3ring{position:absolute;left:50%;top:34%;width:300px;height:300px;margin:-150px 0 0 -150px;transform:translateZ(-200px) scale(.2);
+  border:3px solid rgba(130,240,160,.85);border-radius:50%;opacity:0;pointer-events:none;box-shadow:0 0 50px rgba(90,230,140,.6),inset 0 0 60px rgba(90,230,140,.35)}
+.d3sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.d3sparks i{position:absolute;left:50%;top:48%;width:4px;height:4px;border-radius:50%;background:#ffd08a;box-shadow:0 0 8px 3px rgba(255,150,50,.8);opacity:0}
+/* ---- 第一人称手持剑 ---- */
+.d3hand{position:absolute;right:3%;bottom:-16%;width:180px;height:400px;transform-origin:70% 90%;
+  transform:perspective(600px) rotateY(-22deg) rotateZ(24deg);pointer-events:none;filter:drop-shadow(0 18px 24px rgba(0,0,0,.85))}
+.d3hand .d3blade{position:absolute;inset:0;animation:d3hold 4.2s ease-in-out infinite}
+@keyframes d3hold{0%,100%{transform:translateY(0) rotateZ(0)}50%{transform:translateY(-6px) rotateZ(-1.2deg)}}
+.d3hand .d3blade svg{width:100%;height:100%}
+.d3slash{position:absolute;left:-90%;top:6%;width:260%;height:80%;border-radius:50%;opacity:0;pointer-events:none;
+  background:conic-gradient(from 200deg,transparent 0deg,rgba(255,255,255,.9) 24deg,rgba(255,190,90,.55) 42deg,transparent 66deg);
+  -webkit-mask:radial-gradient(ellipse at center,transparent 52%,#000 62%,transparent 72%);
+  mask:radial-gradient(ellipse at center,transparent 52%,#000 62%,transparent 72%)}
+.d3guardarc{position:absolute;left:8%;bottom:8%;width:84%;height:78%;border-radius:50%;opacity:0;pointer-events:none;
+  border:5px solid rgba(140,210,255,.9);box-shadow:0 0 45px rgba(100,180,255,.55),inset 0 0 45px rgba(100,180,255,.3);
+  transform:scale(.7)}
+.d3flash,.d3vignette{position:absolute;inset:0;pointer-events:none}
+.d3vignette{background:radial-gradient(ellipse 72% 70% at 50% 46%,transparent 46%,rgba(0,0,0,.78) 100%)}
+.d3flash{background:radial-gradient(ellipse at 50% 55%,rgba(255,70,30,.55),transparent 75%);opacity:0}
+/* ---- HUD ---- */
+.d3hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px}
+.d3hud .d3top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.d3panel{pointer-events:auto;background:rgba(12,8,9,.72);border:1px solid #4a2a20;border-radius:7px;padding:7px 10px;backdrop-filter:blur(3px);min-width:172px}
+.d3panel.dr{background:rgba(30,9,9,.76);border-color:#6b2a22}
+.d3panel h5{margin:0 0 4px;font:500 10px/1.3 system-ui;letter-spacing:2px;color:var(--ember2)}
+.d3panel.dr h5{color:#ff9a7a}
+.d3hp{height:10px;border:1px solid #5a3a2a;border-radius:6px;background:#241512;overflow:hidden}
+.d3hp i{display:block;height:100%;transition:width .18s linear;background:linear-gradient(90deg,#63c07d,#a8e08a)}
+.d3panel.dr .d3hp i{background:linear-gradient(90deg,#a8322c,#ff7a4a)}
+.d3txt{display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#c9b7a4;margin-top:3px}
+.d3charge{position:absolute;left:50%;top:12px;width:190px;margin-left:-95px;text-align:center;pointer-events:none}
+.d3charge .d3hp{height:8px;border-color:#6b4a20}
+.d3charge .d3hp i{background:linear-gradient(90deg,#e9bb4d,#ff5a2c)}
+.d3charge small{display:block;font-size:9px;color:#ffc08a;letter-spacing:1px;margin-bottom:3px;text-shadow:0 1px 4px #000}
+.d3bottom{pointer-events:none}
+.d3move{text-align:center;font-size:11px;color:#ffc09a;letter-spacing:1px;text-shadow:0 2px 6px #000;margin-bottom:6px;min-height:16px}
+.d3log{pointer-events:auto;max-height:62px;overflow-y:auto;background:rgba(8,6,7,.88);border:1px solid #4a2f26;border-radius:6px;padding:5px 9px;font-size:10.5px;line-height:1.7;color:#cbbcae;margin-bottom:7px;backdrop-filter:blur(3px)}
+.d3btns{display:flex;gap:8px;justify-content:center;pointer-events:auto;flex-wrap:wrap}
+.d3btns .btn{font-size:11px;padding:7px 13px}
+.d3tag{display:inline-block;font-size:9px;padding:1px 6px;border:1px solid #6a4430;border-radius:3px;color:#e0c49a;background:rgba(20,12,10,.8);margin-bottom:6px}
+/* ---- 招式一次性动画：class 加在 #d3scene 上 ---- */
+.d3fx-breath .d3breath{animation:d3breathfx 1.15s ease-in forwards}
+@keyframes d3breathfx{0%{opacity:0;transform:translateZ(-320px) scale(.4)}18%{opacity:1}72%{opacity:1;transform:translateZ(140px) scale(3.6)}100%{opacity:0;transform:translateZ(260px) scale(5)}}
+.d3fx-beam .d3beam{animation:d3beamfx .85s ease-out forwards}
+@keyframes d3beamfx{0%{opacity:0;transform:translateZ(-200px) scaleY(.1)}20%{opacity:1}70%{opacity:1;transform:translateZ(260px) scaleY(30)}100%{opacity:0;transform:translateZ(300px) scaleY(34)}}
+.d3fx-slam .d3dragon{animation:d3slamfx .85s ease-in}
+@keyframes d3slamfx{0%{transform:translateZ(-205px) translateY(-40px)}55%{transform:translateZ(-20px) translateY(60px)}100%{transform:translateZ(-205px) translateY(0)}}
+.d3fx-charge .d3dragon{animation:d3chargefx .9s ease-in-out}
+@keyframes d3chargefx{0%{transform:translateZ(-205px)}45%{transform:translateZ(90px) scale(1.18)}100%{transform:translateZ(-205px) scale(1)}}
+.d3fx-tail .d3dragon .d3tail{animation:d3tailfx .8s ease-in-out}
+@keyframes d3tailfx{0%{transform:translateZ(-140px) rotateX(28deg) rotateZ(-55deg)}60%{transform:translateZ(120px) rotateX(10deg) rotateZ(70deg)}100%{transform:translateZ(-140px) rotateX(28deg) rotateZ(0)}}
+.d3fx-flyby .d3dragon{animation:d3flybyfx 1.25s ease-in-out}
+@keyframes d3flybyfx{0%{transform:translateZ(-205px) translateY(0) rotateY(0)}35%{transform:translateZ(-700px) translateY(-190px) rotateY(-38deg)}65%{transform:translateZ(-80px) translateY(-120px) rotateY(28deg)}100%{transform:translateZ(-205px) translateY(0) rotateY(0)}}
+.d3fx-blast .d3shock,.d3fx-slam .d3shock,.d3fx-skill .d3shock{animation:d3shockfx .9s ease-out forwards}
+@keyframes d3shockfx{0%{opacity:1;transform:translateZ(-60px) rotateX(76deg) scale(.1)}100%{opacity:0;transform:translateZ(220px) rotateX(76deg) scale(3.4)}}
+.d3fx-shield .d3ring,.d3fx-skill .d3ring{animation:d3ringfx 1.1s ease-out forwards}
+@keyframes d3ringfx{0%{opacity:.95;transform:translateZ(-200px) scale(.25)}100%{opacity:0;transform:translateZ(160px) scale(1.7)}}
+.d3fx-flash .d3flash{animation:d3flashfx .45s ease-out}
+@keyframes d3flashfx{0%{opacity:1}100%{opacity:0}}
+.d3fx-hurt .d3flash{animation:d3hurtfx .55s ease-out}
+@keyframes d3hurtfx{0%{opacity:1;background:radial-gradient(ellipse at 50% 55%,rgba(220,30,20,.7),transparent 78%)}100%{opacity:0}}
+.d3fx-hurt .d3cam{animation:d3shake .42s linear}
+@keyframes d3shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(5px,4px)}}
+.d3fx-slash .d3hand{animation:d3swing .42s ease-out}
+@keyframes d3swing{0%{transform:perspective(600px) rotateY(-22deg) rotateZ(24deg)}35%{transform:perspective(600px) rotateY(-6deg) rotateZ(-58deg) translateY(-40px)}100%{transform:perspective(600px) rotateY(-22deg) rotateZ(24deg)}}
+.d3fx-slash .d3slash{animation:d3slashfx .42s ease-out}
+@keyframes d3slashfx{0%{opacity:0;transform:rotate(-40deg) scale(.8)}30%{opacity:1}100%{opacity:0;transform:rotate(58deg) scale(1.15)}}
+.d3fx-guard .d3hand{animation:d3guardsword .7s ease-out}
+@keyframes d3guardsword{0%{transform:perspective(600px) rotateY(-22deg) rotateZ(24deg)}30%{transform:perspective(600px) rotateY(10deg) rotateZ(-16deg) translateY(-56px)}100%{transform:perspective(600px) rotateY(-22deg) rotateZ(24deg)}}
+.d3fx-guard .d3guardarc{animation:d3guardfx .7s ease-out}
+@keyframes d3guardfx{0%{opacity:0;transform:scale(.7)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+.d3fx-skill .d3flash{animation:d3skillflash .8s ease-out}
+@keyframes d3skillflash{0%{opacity:1;background:radial-gradient(ellipse at 50% 50%,rgba(220,180,255,.75),transparent 76%)}100%{opacity:0}}
+.d3fx-skill .d3hand{animation:d3swing .55s ease-out}
+.reduce-motion .d3battle *{animation-duration:.001s!important;animation-iteration-count:1!important}
+@media(max-width:640px){
+  .d3battle{height:min(58vh,430px);min-height:330px}
+  .d3hud{padding:8px 7px}
+  .d3hud .d3top{gap:5px}
+  .d3panel{min-width:0;flex:1 1 0;max-width:48%;padding:5px 6px}
+  .d3charge{width:136px;margin-left:-68px;top:62px}
+  .d3hand{width:120px;height:280px;right:-6%}
+  .d3btns{gap:5px}
+  .d3btns .btn{font-size:9px;padding:6px 6px;flex:1 1 30%;min-width:0}
+  .d3tag{max-width:96%;white-space:normal}
+  .d3log{max-height:48px;font-size:9px;line-height:1.6}
+}
+.d3dragon .d3head svg,.d3dragon .d3wing svg,.d3dragon .d3tail svg{width:100%;height:100%;display:block}
+.d3dragon .d3jaw{transform-box:fill-box;transform-origin:50% 8%}
+/* 前肢 / 肩甲 / 胸鳞，强化体积感 */
+.d3dragon .d3arm{position:absolute;top:58%;width:96px;height:190px;transform:translateZ(-10px);
+  background:linear-gradient(90deg,#30120f,#8b3a2a 45%,#5a211a 75%,#200c0b);
+  border-radius:46% 46% 30% 30%;box-shadow:inset -14px -10px 24px rgba(0,0,0,.6)}
+.d3dragon .d3arm.l{left:-6%;transform:translateZ(-10px) rotateZ(14deg)}
+.d3dragon .d3arm.r{right:-6%;transform:translateZ(-10px) rotateZ(-14deg)}
+.d3dragon .d3arm:after{content:"";position:absolute;bottom:-12px;left:8px;width:80px;height:34px;
+  background:linear-gradient(180deg,#e0c79c,#6a4c30);clip-path:polygon(0 0,100% 0,92% 100%,80% 40%,64% 100%,50% 38%,36% 100%,20% 42%,8% 100%);opacity:.9}
+.d3dragon .d3chest{position:absolute;left:50%;top:54%;width:150px;height:170px;margin-left:-75px;transform:translateZ(6px);
+  border-radius:44% 44% 38% 38%;background:repeating-linear-gradient(160deg,rgba(230,140,90,.16) 0 3px,transparent 3px 15px),
+  radial-gradient(ellipse at 50% 25%,#a04a32,#4a1c16 70%,#220d0c);opacity:.9;box-shadow:inset 0 0 30px rgba(0,0,0,.55)}
+.d3hand .d3grip{position:absolute;left:34%;bottom:-4%;width:46%;height:34%;border-radius:40% 40% 12% 12%;
+  background:linear-gradient(160deg,#6a4b35,#33231a 60%,#1a100c);border:2px solid #241610;box-shadow:0 -6px 20px rgba(0,0,0,.7)}
+.d3hand .d3grip:after{content:"";position:absolute;inset:8px 6px;border-radius:30%;background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(220,180,120,.22) 9px 11px)}
+
+.d3sparks i{animation-name:d3spark}
+@keyframes d3spark{0%{opacity:1;transform:translate(0,0) scale(1.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+.d3fx-skill .d3ring,.d3fx-ring .d3ring{animation:d3ringfx 1.1s ease-out forwards}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="overlay" class="overlay hidden"><div id="modal" class="modal"></div><button id="overlayX" class="xclose hidden" data-a="close" aria-label="关闭" title="关闭（Esc）">×</button></div>
+
+<script>
+"use strict";
+/* ============================================================
+   铸剑纳贡 · ForgeTax 致敬复刻（非官方）
+   原版核实：Steam App 5245810 / ForgeTax / GraveYardDev / 2026-09-29
+   署名 / 版本：Emberwright · v1.9.3 · 2026-12-20
+   版权声明：非官方、非商业的玩家自制致敬复刻；与 GraveYardDev、Steam/Valve 无隶属、
+   授权或赞助关系。ForgeTax 名称、商标、原版代码 / 美术 / 音乐 / 文本的权利归各自权利人。
+   本文件内全部 HTML/CSS/JS、SVG 剑形、皮肤、Web Audio 音效、排版与文案为独立创作，
+   未使用原版任何素材；原创部分允许个人非商业使用、修改与分享，不含原版品牌与资产授权。
+   按「现状」提供，不含任何担保；数据仅存本机 localStorage，不上传、不联网。
+   权利人异议请联系发布者，将立即下架或整改。完整声明见页内「版权 · 免责」。
+   ============================================================ */
+
+/* ---------- 数据 ---------- */
+const RELICS = {
+  /* ---------- Day 2 库存（40 件） ---------- */
+  bentnail:{ic:"📌",name:"弯钉",desc:"成功票 +4 张（稀释破坏）",kind:"改票",day:2,cost:1},
+  blackknot:{ic:"🖤",name:"黑结",desc:"破坏率 −15%（加权后乘算）",kind:"减破坏",day:2,cost:1},
+  blinddie:{ic:"🎲",name:"盲骰",desc:"损伤或维持之后：下一锤大成功票 +3",kind:"改票",day:2,cost:1},
+  bluntmallet:{ic:"🔨",name:"钝槌",desc:"把 1 张损伤票改成成功票",kind:"改票",day:2,cost:1},
+  boundidol:{ic:"🗿",name:"束缚神像",desc:"每把剑首次达到 +4、+8、+12… 时价值 +15%",kind:"价值",day:2,cost:1},
+  chainedhourglass:{ic:"⛓",name:"链式沙漏",desc:"入神之外每次「维持」：入神充能 +1",kind:"入神",day:2,cost:1},
+  charcoal:{ic:"🧺",name:"木炭袋",desc:"剑的基础价值 +150 G（320 → 470）",kind:"价值",day:2,cost:1},
+  chrysalis:{ic:"🦋",name:"临界的蛹",desc:"2 天后送来 3 把基础剑，然后消失",kind:"经济",day:2,cost:1},
+  thirdeye:{ic:"👁",name:"闭上的第三眼",desc:"「维持」之后：下一锤成功票 +8",kind:"改票",day:2,cost:1},
+  wristwatch:{ic:"⌚",name:"裂开的怀表",desc:"入神之外每次「损伤」：入神充能 +1",kind:"入神",day:2,cost:1},
+  doubleknot:{ic:"🪢",name:"双结",desc:"连续 2 次成功/大成功：剑的价值 +15%",kind:"价值",day:2,cost:1},
+  firstbrand:{ic:"🔥",name:"第一道烙印",desc:"一把剑的第一锤若是成功/大成功：额外 +3 级",kind:"结果",day:2,cost:2},
+  goldennail:{ic:"🥇",name:"金钉",desc:"大成功票 +2 张",kind:"改票",day:2,cost:1},
+  molar:{ic:"🦷",name:"饥饿的臼齿",desc:"+4 以上的剑碎裂时：下一把 +0 新剑永久获得成功票 +6",kind:"碎后",day:2,cost:1},
+  stamp:{ic:"🧾",name:"检验印章",desc:"每次成功/大成功：剑的价值 +180 G",kind:"价值",day:2,cost:1},
+  ironcomb:{ic:"🪮",name:"铁梳",desc:"破坏票 −1 张",kind:"改票",day:2,cost:1},
+  ironsignet:{ic:"💍",name:"铁印记",desc:"所有剑的价值 +25%",kind:"价值",day:2,cost:1},
+  windbell:{ic:"🎐",name:"小风铃",desc:"每次「维持」使下一锤成功/大成功额外 +1 级（最多 +3）",kind:"结果",day:2,cost:1},
+  crystalball:{ic:"🔮",name:"无主的水晶球",desc:"预览下一锤结果，7 次充能，每天回 1 次；签数改变则预言失效",kind:"预览",day:2,cost:1},
+  apron:{ic:"🧵",name:"打补丁的围裙",desc:"每次「损伤」：剑的价值 +300 G",kind:"价值",day:2,cost:1},
+  sealingstone:{ic:"🪨",name:"封印石",desc:"维持票 +2 张；连续 2 次维持：额外 +1 级",kind:"改票",day:2,cost:1},
+  thornweight:{ic:"🌵",name:"荆棘砝码",desc:"把 2 张维持票改成损伤票",kind:"改票",day:2,cost:1},
+  waxeffigy:{ic:"🕯",name:"蜡像",desc:"连续 2 次相同结果：剑的价值 +300 G",kind:"价值",day:2,cost:1},
+  whetstone:{ic:"🪨",name:"磨损的磨刀石",desc:"把 2 张维持票改成成功票",kind:"改票",day:2,cost:1},
+  brokenholy:{ic:"⚔",name:"残破圣剑",desc:"把碎剑 30% 的强化传给下一把未锻过的剑，并给 3 格入神充能；与「黎明的剑鞘」融合成黎明重塑圣剑",kind:"碎后",day:2,cost:1},
+  hook:{ic:"🪝",name:"收藏家之钩",desc:"每天第一次用剑兑换遗物时，额外获得 2 剑币",kind:"经济",day:2,cost:2},
+  splice:{ic:"🩹",name:"裂开的接头",desc:"本剑每次「损伤」使破坏率 −15%，最多 −60%",kind:"减破坏",day:2,cost:2},
+  echohammer:{ic:"🔁",name:"回音锤",desc:"每次成功/大成功有 30% 概率额外 +1 级",kind:"结果",day:2,cost:2},
+  emberlocket:{ic:"🪬",name:"余烬吊坠",desc:"每把剑的第一锤：入神充能 +2",kind:"入神",day:2,cost:2},
+  paperweight:{ic:"🧱",name:"沉重镇纸",desc:"「维持」之后：下一锤破坏率 −35%",kind:"减破坏",day:2,cost:2},
+  interlock:{ic:"🔗",name:"互锁砝码",desc:"「损伤」之后接成功/大成功：额外 +2 级",kind:"结果",day:2,cost:2},
+  patientweight:{ic:"⚖",name:"耐心砝码",desc:"损伤票 −2 张；维持票 +4 张",kind:"改票",day:2,cost:2},
+  phoenix:{ic:"🕊",name:"不死鸟之灰",desc:"每把剑一次：阻止破坏，代价是剑的价值 −30%",kind:"保护",day:2,cost:3},
+  scorch:{ic:"♨",name:"烧焦的护符",desc:"入神之外每次成功使本剑破坏率 −4%，最多 −20%",kind:"减破坏",day:2,cost:1},
+  permit:{ic:"📜",name:"补给许可",desc:"从明天起每天多送来 1 把剑",kind:"经济",day:2,cost:4},
+  oath:{ic:"🤝",name:"不破之誓",desc:"每次「损伤」有 70% 概率改为 +1 级",kind:"结果",day:2,cost:2},
+  chalice:{ic:"🏆",name:"殡葬者的圣杯",desc:"剑碎裂时献上其最高价值 30% 的残料（入神中 40%），计入当日贡品",kind:"碎后",day:2,cost:1},
+  pass:{ic:"🎫",name:"冥界常客通行证",desc:"幽灵商人价格 −35%；买 2 把铁剑，第 3 把免费",kind:"经济",day:2,cost:2},
+  wire:{ic:"🧵",name:"缠线剑鞘",desc:"每天第一次「破坏」改为「损伤」",kind:"保护",day:2,cost:2},
+  voucher:{ic:"🎟",name:"磨损的凭证",desc:"每天 2 次免费重抽遗物售货机",kind:"经济",day:2,cost:2},
+  /* ---------- Day 8 库存（31 件） ---------- */
+  collar:{ic:"🔔",name:"铃铛项圈",desc:"入神期间每次挥锤：剑的价值 +5%",kind:"价值",day:8,cost:2},
+  bronzecog:{ic:"⚙",name:"青铜齿轮",desc:"本剑每 2 次成功：本剑成功票 +1 张",kind:"改票",day:8,cost:3},
+  teacup:{ic:"🍵",name:"冷茶杯",desc:"每次「维持」：剑的价值 +8%",kind:"价值",day:8,cost:2},
+  crown:{ic:"👑",name:"裂冠",desc:"「损伤」损失的价值保留 50%",kind:"价值",day:8,cost:1},
+  kingsseal:{ic:"🔱",name:"败王之印",desc:"每次损伤使下一锤大成功额外 +1 级；存到 10 级以上时本剑大成功票 +4",kind:"结果",day:8,cost:2},
+  tongs:{ic:"🦞",name:"龙鳞钳",desc:"剑达到 +6 起，破坏率 −25%",kind:"减破坏",day:8,cost:2},
+  fateknife:{ic:"🔪",name:"雕刻命运的刀",desc:"购入时永久移除本局 1 张随机结果的底票；立刻消耗，不占遗物格",kind:"改票",day:8,cost:1},
+  glasshourglass:{ic:"⏳",name:"玻璃沙漏",desc:"入神期间的大成功额外 +3 级",kind:"结果",day:8,cost:2},
+  headlessbell:{ic:"🔔",name:"无头铃",desc:"入神结束时：铁砧上的剑 +2 级",kind:"入神",day:8,cost:2},
+  ironhoop:{ic:"⭕",name:"铁箍",desc:"破坏票 −2 张",kind:"改票",day:8,cost:2},
+  oracledie:{ic:"🎯",name:"神谕骰",desc:"大成功票 +4 张",kind:"改票",day:8,cost:3},
+  ossuary:{ic:"🦴",name:"藏骨堂王之剑鞘",desc:"+7 以上的剑碎裂时：本局永久获得 1 张该剑上一结果的票",kind:"碎后",day:8,cost:3},
+  royalspike:{ic:"📌",name:"王室尖刺",desc:"成功票 +6 张",kind:"改票",day:8,cost:2},
+  sealedheart:{ic:"❤",name:"封印之心",desc:"入神期间每次「维持」使剩余时间 +0.4 秒",kind:"入神",day:8,cost:2},
+  sleepingember:{ic:"✨",name:"沉睡余烬",desc:"每次「维持」有 70% 概率额外 +1 级",kind:"结果",day:8,cost:3},
+  taxtally:{ic:"🧮",name:"税务计数",desc:"每次足额上贡：获得 1 剑币",kind:"经济",day:8,cost:3},
+  thricecrown:{ic:"👑",name:"三锻之冠",desc:"大成功后破坏率 −35%，连续 2 次 −45%，3 次以上 −55%；其他结果重置",kind:"减破坏",day:8,cost:2},
+  twoface:{ic:"🗿",name:"双面祭坛",desc:"丢弃此遗物：把下一锤结果定为祭坛显示的结果（破坏/大成功每日交替）",kind:"结果",day:8,cost:2},
+  worngrip:{ic:"🧤",name:"磨损握把",desc:"加热速度 +15%",kind:"熔炉",day:8,cost:2},
+  abyssalpearl:{ic:"🫧",name:"深渊珍珠",desc:"损伤票 +4 张；成功票 −4 张",kind:"改票",day:8,cost:4},
+  driveshaft:{ic:"🛞",name:"不熄传动轴",desc:"每 2 次成功：额外 +2 级",kind:"结果",day:8,cost:4},
+  dawnscabbard:{ic:"🌅",name:"黎明的剑鞘",desc:"把碎剑 40% 的强化传给下一把未锻过的剑，并给 4 格入神充能；与「残破圣剑」融合",kind:"碎后",day:8,cost:3},
+  dragonsignet:{ic:"🐲",name:"龙之印记",desc:"剑达到 +12 起，价值 +50%",kind:"价值",day:8,cost:3},
+  dragonpardon:{ic:"🐉",name:"巨龙赦免状",desc:"任何死因免死一次，并降 1 级怒火后消失（仅剩 1 次警告时才会出售）",kind:"保护",day:8,cost:4},
+  emptycup:{ic:"🥂",name:"国王的空杯",desc:"本剑每次「维持」：本剑大成功票 +1 张",kind:"改票",day:8,cost:2},
+  bellows:{ic:"💨",name:"着魔的风箱",desc:"入神期间加热速度 +25%",kind:"熔炉",day:8,cost:3},
+  royalchange:{ic:"👑",name:"王室的零钱",desc:"超额上贡的 50% 抵扣明日配额",kind:"经济",day:8,cost:3},
+  sickle:{ic:"☭",name:"镰刀与锤子",desc:"所有结果的底票数都设为 6 张（击败巨龙后解锁）",kind:"改票",day:8,cost:4},
+  wick:{ic:"🕯",name:"不死的灯芯",desc:"入神持续 +2 秒",kind:"入神",day:8,cost:4},
+  cornerstone:{ic:"🧱",name:"不屈基石",desc:"每把剑的第一次「破坏」改为「损伤」",kind:"保护",day:8,cost:4},
+  ledger:{ic:"📒",name:"游魂账簿",desc:"幽灵商人下次到访多带 2 件货",kind:"经济",day:8,cost:2},
+  /* ---------- Day 16 库存（9 件） ---------- */
+  mirror:{ic:"🪞",name:"双生镜",desc:"连续 2 次相同结果：重复上一次遗物给的价值加成",kind:"价值",day:16,cost:3},
+  syringe:{ic:"💉",name:"多巴胺注射器",desc:"入神期间只剩破坏与大成功票，且失去入神免破坏；连续挥锤每锤破坏率 −5%、加热速度 +5%（各叠到 50%），停下重置",kind:"入神",day:16,cost:4},
+  dragonheart:{ic:"❤‍🔥",name:"龙之心",desc:"每次成功/大成功：剑的价值 +20%",kind:"价值",day:16,cost:4},
+  seed:{ic:"🌱",name:"永恒之种",desc:"维持票 +2；每 5 次维持把下一次破坏改为维持（最多存 2 层，护盾触发的维持不计数）",kind:"保护",day:16,cost:4},
+  spine:{ic:"🦴",name:"巨人脊柱",desc:"每 3 次损伤把下一次破坏改为损伤（存 1 层，护盾触发的损伤不计数）",kind:"保护",day:16,cost:4},
+  lifetime:{ic:"📜",name:"终身契约",desc:"破坏票 −1；配额 −30%；舱口送来的剑永久破坏率 −20%（需「终身工作」成就，第 16 天起上架）",kind:"经济",day:16,cost:5},
+  manacore:{ic:"💎",name:"完美魔力核心",desc:"入神期间大成功票 +10 张",kind:"入神",day:16,cost:4},
+  twins:{ic:"👯",name:"孪生封印",desc:"每次存活的锤击有 2% 概率复制这把剑",kind:"结果",day:16,cost:4},
+  undertakerledger:{ic:"📓",name:"殡葬者账簿",desc:"+7 以上的剑碎裂时：明天多送 1 把剑（每天最多 3 把）",kind:"碎后",day:16,cost:4},
+  /* ---------- 融合专有（1 件） ---------- */
+  dawnrestored:{ic:"🌅",name:"黎明重塑圣剑",desc:"把碎剑 70% 的强化与 7 格入神充能传给下一把未锻过的剑，并按碎剑等级每级 −1.5% 继承者破坏率（最多 −50%）",kind:"碎后",day:99,cost:5,fusion:1}
+};
+/* 原版首日八选三（免费选 1 个，其余两个消失） */
+const DAY1_PICK=["bentnail","whetstone","ironcomb","blackknot","goldennail","sealingstone","chalice","thornweight"];
+const RELIC_IDS = Object.keys(RELICS);
+const ENDGAME_KEY="forgetax_endgame_v1";
+let ENDGAME_UNLOCKED=(()=>{try{return localStorage.getItem(ENDGAME_KEY)==="1"}catch(e){return false}})();
+function unlockEndgameRelic(){
+  if(ENDGAME_UNLOCKED)return false;
+  ENDGAME_UNLOCKED=true;try{localStorage.setItem(ENDGAME_KEY,"1")}catch(e){}
+  return true;
+}
+
+/* ---------- 成就 / 存档 / 设置 / 战绩（跨局持久化） ---------- */
+const ACH_KEY="forgetax_ach_v1", SAVE_KEY="forgetax_save_v1", SET_KEY="forgetax_settings_v1", STAT_KEY="forgetax_stats_v1", TUT_KEY="forgetax_tutorial_v1", SEEN_KEY="forgetax_seen_relics_v1";
+/* 带查询参数的入口用于预览/调试，不写入自动存档，避免覆盖真实进度 */
+const PREVIEW=(()=>{try{return typeof location!=="undefined"&&location.search.length>0}catch(e){return false}})();
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function loadObj(k,def){try{const v=JSON.parse(lsGet(k)||"null");return v&&typeof v==="object"?v:def}catch(e){return def}}
+/* 成就定义：对齐原版当前版的 19 项，按本复刻可检测的条件实现 */
+const ACHIEVEMENTS={
+  clockingout:{ic:"🏁",n:"打卡下班",d:"击败巨龙并完成契约",unlock:"sickle"},
+  nowhiring:{ic:"📋",n:"现招聘",d:"第一次死于巨龙"},
+  onemorehit:{ic:"🔟",n:"再来一口？",d:"首次把任意剑锻到 +10"},
+  hammertime:{ic:"⚒",n:"锤子时间",d:"教程外首次进入入神"},
+  restlesshammer:{ic:"🔨",n:"锤子无休",d:"一局中触发 5 次入神"},
+  allthumbs:{ic:"🖐",n:"手滑了 OK",d:"一局中破坏 10 把剑"},
+  nochange:{ic:"💸",n:"不用找了",d:"上贡价值达到配额 5 倍"},
+  lastchance:{ic:"⏳",n:"下不为例",d:"在 2 格怒火时足额上贡",unlock:"dragonpardon"},
+  iwantitall:{ic:"🛒",n:"我全都要",d:"一次商人到访买光全部库存"},
+  lifelongjob:{ic:"📆",n:"终身工作",d:"通关后再足额上贡 3 次（解锁终身契约，第 16 天起上架）",unlock:"lifetime"},
+  allswords:{ic:"📖",n:"这些都是你打的？",d:"收录全部 78 个剑形态"},
+  allrelics:{ic:"🏺",n:"这可不是破烂",d:"发现全部遗物"},
+  mastery_citadel:{ic:"🏰",n:"城堡剑术大师",d:"把城堡系剑锻到 +30"},
+  mastery_holy:{ic:"✨",n:"圣剑大师",d:"把圣剑系剑锻到 +30"},
+  mastery_sawblade:{ic:"⚙",n:"锯刃大师",d:"把锯齿系剑锻到 +30"},
+  mastery_dragonfang:{ic:"🐲",n:"龙牙大师",d:"把龙牙系剑锻到 +30"},
+  mastery_runeblade:{ic:"🔯",n:"符文之刃精通",d:"把符文系剑锻到 +30"},
+  mastery_splitblade:{ic:"✂",n:"分刀精通",d:"把裂刃系剑锻到 +30"},
+  mastery_worldtree:{ic:"🌳",n:"世界树精通",d:"把世界树系剑锻到 +30"},
+  mastery_fishblade:{ic:"🐟",n:"鱼刃精通",d:"把鱼刃系剑锻到 +30"},
+  mastery_funerary:{ic:"⚰",n:"送葬剑精通",d:"把送葬剑系剑锻到 +30"}
+};
+let ACHIEVED=loadArr(ACH_KEY);
+let SEEN_RELICS=loadArr(SEEN_KEY);
+let SETTINGS=Object.assign({muted:false,reduceMotion:false},loadObj(SET_KEY,{}));
+let META=Object.assign({runs:0,wins:0,best:0,farthest:0,hammers:0,broken:0},loadObj(STAT_KEY,{}));
+/* 遗物池：成就解锁的遗物与通关解锁的镰刀与锤子，解锁后才进池 */
+function relicPool(){
+  return RELIC_IDS.filter(r=>{
+    const R=RELICS[r];
+    if(R.fusion)return false;                       // 黎明重塑圣剑只能融合获得
+    if(r==="sickle")return ENDGAME_UNLOCKED;
+    if(r==="lifetime")return ACHIEVED.includes("lifelongjob")&&S&&S.day>=16;
+    if(r==="dragonpardon")return !!S&&S.fury===2&&!S.pardonUsed;   // 只在剩 1 道警告时出售
+    return !R.day||(S?S.day:1)>=R.day;              // Day 2 / 8 / 16 分批上架
+  });
+}
+function saveSettings(){lsSet(SET_KEY,JSON.stringify(SETTINGS))}
+function saveMeta(){lsSet(STAT_KEY,JSON.stringify(META))}
+function updateMeta(win){
+  if(!S)return;
+  META.best=Math.max(META.best,S.stats.best||0);
+  META.farthest=Math.max(META.farthest,S.day||1);
+  META.hammers=(META.hammers||0)+(S.stats.hammers||0);
+  META.broken=(META.broken||0)+(S.stats.broken||0);
+  if(win)META.wins=(META.wins||0)+1;
+  saveMeta();
+}
+function saveGame(){
+  if(!S||PREVIEW)return;
+  try{lsSet(SAVE_KEY,JSON.stringify({v:2,t:Date.now(),S:S}))}catch(e){}
+}
+function loadGame(){
+  const d=loadObj(SAVE_KEY,null);
+  if(!d||d.v!==2||!d.S||typeof d.S!=="object")return null;
+  const s=d.S;
+  if(typeof s.day!=="number"||!Array.isArray(s.swords)||!s.stats||!Array.isArray(s.relics))return null;
+  return s;
+}
+function clearSave(){lsDel(SAVE_KEY)}
+function achGot(id){return ACHIEVED.includes(id)}
+function grantAch(id){
+  if(achGot(id)||!ACHIEVEMENTS[id])return false;
+  ACHIEVED.push(id);saveArr(ACH_KEY,ACHIEVED);
+  const a=ACHIEVEMENTS[id];
+  toast("🎖 成就 · "+a.n,"#ffd166");sfx("great");
+  journal("🎖 成就「"+a.n+"」"+(a.unlock?" · 解锁遗物「"+RELICS[a.unlock].name+"」":""),"great");
+  return true;
+}
+function checkAchievements(){
+  if(!S)return;
+  if(S.swords.some(s=>s.peak>=10))grantAch("onemorehit");
+  if(S.stats.broken>=10)grantAch("allthumbs");
+  if((S.frenzyCount||0)>=5)grantAch("restlesshammer");
+  if(CODEX.length>=codexEntries().length)grantAch("allswords");
+  if(RELIC_IDS.every(r=>SEEN_RELICS.includes(r)))grantAch("allrelics");
+  Object.keys(FAMILIES).forEach(f=>{
+    if(S.swords.some(s=>s.peak>=30&&(s.family===f))&&ACHIEVEMENTS["mastery_"+f])grantAch("mastery_"+f);
+  });
+}
+/* 巨龙招式：来自本局上贡过的剑的家族（原版「龙会用你上贡的剑战斗」） */
+const DRAGON_MOVES={
+  citadel:{n:"城塞下砸",dmg:380},holy:{n:"黎明光束",dmg:330},sawblade:{n:"锯剑冲刺",dmg:300},
+  dragonfang:{n:"龙牙连斩",dmg:230,hits:2},runeblade:{n:"符文爆炸",dmg:400},
+  splitblade:{n:"双生刃",dmg:250,hits:2},worldtree:{n:"世界树护盾",shield:300},
+  fishblade:{n:"潮汐吐息",dmg:270},funerary:{n:"亡者吐息",dmg:340}
+};
+const BASE_MOVES=[{n:"龙尾横扫",dmg:300},{n:"灼热龙息",dmg:260}];
+/* 终形（+30 / 商人 +20）专属技能，按家族分支 */
+const FINALE_SKILLS={
+  citadel:{n:"斩洲铁城 · 下砸",dmg:900},holy:{n:"Excalibur · 光束",dmg:800,heal:200},
+  sawblade:{n:"毁灭齿轮 · 连斩",dmg:400,hits:3},dragonfang:{n:"终焉龙牙 · 连斩",dmg:380,hits:3},
+  runeblade:{n:"起源符文 · 爆炸",dmg:1000},splitblade:{n:"终末分歧 · 双生",dmg:520,hits:2},
+  worldtree:{n:"Yggdrasil · 护盾",shield:400},fishblade:{n:"利维坦之鳍 · 潮汐",dmg:600,heal:250},
+  funerary:{n:"终末送葬剑 · 骷髅军",dmg:700}
+};
+/* 幽灵商人：原版 8 种货 + 铁剑；价格按当日基准配额的比例计算（向上取整到 10 G） */
+const CONSUMABLES = {
+  dragonscale:{ic:"🐉",name:"裂龙鳞",pct:0.30,min:500,from:3,desc:"下一锤不会破坏；无论结果如何都会消耗",use:1},
+  rewind:{ic:"⏳",name:"悔恨的发条",pct:0.85,min:1500,from:3,desc:"+1 次回溯充能：R 撤销上一锤，碎剑也能救回（离开铁砧前有效）",use:1},
+  star:{ic:"❄",name:"冷星屑",pct:0.45,min:720,from:6,desc:"给铁砧上的剑 +3 格入神充能；入神期间不能用",use:1},
+  tdamage:{ic:"🎟",name:"损伤票",pct:1.50,from:6,desc:"本局牌堆永久 +1 张损伤票（不占遗物格）",instant:1},
+  tkeep:{ic:"🎟",name:"维持票",pct:1.50,from:6,desc:"本局牌堆永久 +1 张维持票（不占遗物格）",instant:1},
+  tsuccess:{ic:"🎟",name:"成功票",pct:1.50,from:6,desc:"本局牌堆永久 +1 张成功票（不占遗物格）",instant:1},
+  tgreat:{ic:"🎟",name:"大成功票",pct:1.50,from:6,desc:"本局牌堆永久 +1 张大成功票（不占遗物格）",instant:1},
+  creditstand:{ic:"🏪",name:"商人信用架",pct:2.00,from:18,desc:"本局遗物架 +1 格（最多 9 格）",instant:1},
+  ironsword:{ic:"🗡",name:"铁剑",pct:0.60,from:3,desc:"商人的铁剑：同等级普通剑的两倍价值（+0 即 ×2）",instant:1}
+};
+const CONS_IDS = Object.keys(CONSUMABLES);
+const TICKET_CONS=["tdamage","tkeep","tsuccess","tgreat"];
+const RESULT_NAMES = {break:"破坏",damage:"损伤",keep:"维持",success:"成功",great:"大成功",phoenix:"余火不灭"};
+
+/* ---------- 剑形态进化树（按原版 ForgeTax 进化树还原） ----------
+   外观由「历史最高等级 peak」决定，损伤掉级不退回旧造型；
+   送货时锁定 lane（交付通道）与 family（隐藏 50/50 分支），玩家不可事后选择；
+   +0~+8 所有送货剑共用，+9 起按通道分流，+15 起进入 6 大普通家族，每 3 级换一形态；
+   另有 3 条幽灵商人专属外观线，每 2 级一形态。原版无皮肤系统，皮肤为本复刻原创扩展。 */
+const LANES=["heavy","serrated","arcane"];
+const FAMILIES={
+  citadel:{n:"城堡",sh:"bastion",c:"#c9a06a",forms:["有点不对劲的巨剑","双层镀甲巨剑","被扯下铰链的门","带把手的要塞","摧山城堡","斩洲铁城"]},
+  holy:{n:"圣剑",sh:"holy",c:"#ffe6a0",forms:["缚光银剑","祝福之刃","黎明之刃","贤王之剑","承诺黎明之剑","Excalibur"]},
+  sawblade:{n:"锯齿",sh:"saw",c:"#b8c2cc",forms:["这是锯还是剑？","啃板锯刃","咬合钢锯","磨钢粉碎机","切山锯","不停歇的毁灭齿轮"]},
+  dragonfang:{n:"龙牙",sh:"fang",c:"#e8705a",forms:["龙王之牙","幼龙之颚","幼龙之口","龙息之牙","吞天龙颚","终焉龙牙"]},
+  runeblade:{n:"符文",sh:"rune",c:"#9ec8ff",forms:["魔导残片","刻印之刃","星轨符剑","咒文编织者","万象法典","起源符文"]},
+  splitblade:{n:"裂刃",sh:"split",c:"#c79bff",forms:["双生裂刃","分歧之刃","三相刃","镜面双剑","裂空之刃","终末分歧"]},
+  worldtree:{n:"世界树",sh:"tree",c:"#8fd8a0",m:1,forms:["嫩枝","抽芽之剑","双杈","林荫刃","古木剑","盘根巨刃","世界树枝","繁茂之剑","森之守护","苍翠冠冕","Yggdrasil 世界树"]},
+  fishblade:{n:"鱼刃",sh:"fish",c:"#7fd4e8",m:1,forms:["鱼骨","鳞刃","鳍剑","溯游之刃","深海牙","潮汐之剑","破浪者","渊底巨口","鲸歌","沧溟之刃","利维坦之鳍"]},
+  funerary:{n:"送葬剑",sh:"funeral",c:"#b9a7c9",m:1,forms:["素木剑","悼亡短刃","黑纱之剑","送葬人","棺盖刃","哀歌","墓碑巨剑","镇魂之刃","永眠之剑","黄泉引路","终末送葬剑"]}
+};
+const FAM_BY_LANE={heavy:["citadel","holy"],serrated:["sawblade","dragonfang"],arcane:["runeblade","splitblade"]};
+const MERCHANT_FAMS=["worldtree","fishblade","funerary"];
+const COMMON_FORMS=[
+  {n:"磨损之剑",sh:"slim",max:2},{n:"精炼之剑",sh:"slim",max:5},{n:"像样的铁剑",sh:"broad",max:8}
+];
+const LANE_FORMS={
+  heavy:[{n:"厚铁剑",sh:"broad"},{n:"便携铁门",sh:"door"}],
+  serrated:[{n:"愤怒的铁块",sh:"chunk"},{n:"啮咬之刃",sh:"saw"}],
+  arcane:[{n:"魔法残片",sh:"rune"},{n:"觉醒之刃",sh:"rune"}]
+};
+/* 形态轮廓：viewBox 0 0 40 120；$C 主色 / $G 护手色 / $M 宝石色 / $U 剑身渐变
+   d 剑身 / hl 倒角高光 / fl 血槽 / orn 家纹 / gw 护手宽 / g 护手样式 */
+function sawTeeth(x,y1,y2,pitch,w){
+  let s="";
+  for(let y=y1;y+pitch<=y2+0.01;y+=pitch)s+=`M${x} ${y} L${+(x+w).toFixed(2)} ${+(y+pitch*.55).toFixed(2)} L${x} ${+(y+pitch).toFixed(2)} Z `;
+  return s;
+}
+const SHAPES={
+  /* 共用·磨损/精炼：窄身叶尖 */
+  slim:{g:"bar",gw:17,
+    d:"M20 2 L23.4 12 L23.4 84 L20 90 L16.6 84 L16.6 12 Z",
+    hl:"M20 2 L23.4 12 L23.4 84 L20 90 L21.5 84 L21.5 12.5 Z",
+    fl:"M20 13 L20 83",orn:""},
+  /* 共用·像样的铁剑：宽身双血槽 */
+  broad:{g:"bar",gw:24,
+    d:"M20 2 L27 13 L27 82 L20 90 L13 82 L13 13 Z",
+    hl:"M20 2 L27 13 L27 82 L20 90 L21.8 82 L21.8 13.5 Z",
+    fl:"M20 13 L20 83 M14.8 26 L14.8 76 M25.2 26 L25.2 76",
+    orn:`<path d="M13.4 13 L26.6 13" stroke="$M" stroke-width="1.1" opacity=".6"/>`},
+  /* 通道·重：铁门 */
+  door:{g:"block",gw:31,
+    d:"M8 5 L32 5 L32 88 L8 88 Z",
+    hl:"M8 5 L12.6 5 L12.6 88 L8 88 Z",
+    fl:"",
+    orn:`<rect x="12.6" y="18" width="14.8" height="12" rx="1.6" fill="#0a0707" opacity=".5" stroke="$M" stroke-opacity=".65" stroke-width=".9"/>
+      <path d="M16.2 19 L16.2 29 M20 19 L20 29 M23.8 19 L23.8 29" stroke="$M" stroke-opacity=".65" stroke-width=".9"/>
+      <rect x="12.6" y="38" width="14.8" height="25" rx="1.6" fill="none" stroke="$M" stroke-opacity=".4" stroke-width=".9"/>
+      <path d="M15.2 44.5 L24.8 44.5 M15.2 50.5 L24.8 50.5 M15.2 56.5 L24.8 56.5" stroke="$M" stroke-opacity=".32" stroke-width=".8"/>
+      <circle cx="11.4" cy="10.4" r="1.15" fill="$M"/><circle cx="28.6" cy="10.4" r="1.15" fill="$M"/>
+      <circle cx="11.4" cy="82.6" r="1.15" fill="$M"/><circle cx="28.6" cy="82.6" r="1.15" fill="$M"/>
+      <circle cx="26.4" cy="72" r="3.1" fill="none" stroke="$G" stroke-width="1.5"/><circle cx="26.4" cy="72" r="1" fill="$M"/>`},
+  /* 通道·锯齿：愤怒的铁块 */
+  chunk:{g:"block",gw:22,
+    d:"M12 9 L21 4 L29 7 L32 20 L28.5 34 L31 50 L27 66 L30 82 L20 90 L10 82 L13 66 L9 50 L11.5 34 L8 20 Z",
+    hl:"M21 4 L29 7 L32 20 L28.5 34 L31 50 L27 66 L30 82 L20 90 L20 5 Z",
+    fl:"",
+    orn:`<path d="M15 22 L20 31 L15.5 40 M25.5 46 L20 56 L25 68 M16 66 L20 76 L17.5 82" stroke="$M" stroke-opacity=".6" stroke-width="1" fill="none" stroke-linejoin="round"/>
+      <circle cx="24" cy="20" r="1.5" fill="#000" opacity=".24"/><circle cx="14" cy="52" r="1.3" fill="#000" opacity=".24"/><circle cx="26" cy="76" r="1.2" fill="#000" opacity=".22"/>
+      <path d="M21 8 L27 10 L29.4 20 L26.4 33 L28.4 49 L25 65 L27.4 79" stroke="#fff" stroke-opacity=".16" stroke-width=".9" fill="none"/>`},
+  /* 通道·奥术与锯齿家族：啮咬之刃 */
+  saw:{g:"gear",gw:26,
+    d:"M20 3 L24.6 13 L24.6 83 L20 90 L15.4 83 L15.4 13 Z",
+    hl:"M20 3 L24.6 13 L24.6 83 L20 90 L21.8 83 L21.8 13.5 Z",
+    fl:"M20 16 L20 74",
+    orn:`<path d="${sawTeeth(24.6,13,82,7.6,5.6)}" fill="$U" stroke="$C" stroke-width=".5" stroke-linejoin="round"/>
+      <path d="${sawTeeth(15.4,13,82,7.6,-5.6)}" fill="$U" stroke="$C" stroke-width=".5" stroke-linejoin="round"/>
+      <circle cx="20" cy="47" r="5.2" fill="none" stroke="$M" stroke-width="1.3" opacity=".8"/>
+      <circle cx="20" cy="47" r="2.3" fill="none" stroke="$M" stroke-width="1.1" opacity=".85"/>
+      <path d="M20 41.8 L20 52.2 M14.8 47 L25.2 47 M16.3 43.3 L23.7 50.7 M23.7 43.3 L16.3 50.7" stroke="$M" stroke-width=".9" opacity=".7"/>`},
+  /* 龙牙家族：弯牙 */
+  fang:{g:"claw",gw:22,
+    d:"M20 2 C31.5 13 31 44 25.6 70 L20 90 L14.4 70 C9 44 8.5 13 20 2 Z",
+    hl:"M20 2 C31.5 13 31 44 25.6 70 L20 90 L21.6 69 C26 44 26.4 13 20 2 Z",
+    fl:"M20 12 C24.4 30 24.4 56 20 82",
+    orn:`<path d="M13.6 27 L8.8 21 L15.2 20.4 Z M26.4 27 L31.2 21 L24.8 20.4 Z M11.6 47 L6.6 42 L13.4 40.6 Z M28.4 47 L33.4 42 L26.6 40.6 Z M15.2 66 L11 62 L16.4 60.4 Z M24.8 66 L29 62 L23.6 60.6 Z" fill="$U" stroke="$C" stroke-width=".6" stroke-linejoin="round"/>
+      <path d="M17 56 q3 2.6 6 0 M16.6 64 q3.4 2.8 6.8 0 M17.2 72 q2.8 2.2 5.6 0 M17.8 79 q2.2 1.8 4.4 0" stroke="$M" stroke-width=".85" fill="none" opacity=".55"/>`},
+  /* 符文家族：刻印细身剑 */
+  rune:{g:"diamond",gw:22,
+    d:"M20 2 L23.8 13 L23.8 84 L20 90 L16.2 84 L16.2 13 Z",
+    hl:"M20 2 L23.8 13 L23.8 84 L20 90 L21.4 84 L21.4 13.4 Z",
+    fl:"M20 14 L20 80",
+    orn:`<path d="M17 22 l6 5 M23 22 l-6 5 M16.6 38 l6.8 0 M20 35 l0 7 M17 52 l6 6 M17 58 l6 -6 M16.6 68 l6.8 0 M20 65 l0 6" stroke="$M" stroke-width="1.15" fill="none" stroke-linecap="round" opacity=".9"/>
+      <path d="M5.4 30 l2.2 2.6 l-2.2 2.6 l-2.2 -2.6 Z M34.6 44 l2.2 2.6 l-2.2 2.6 l-2.2 -2.6 Z M5.8 62 l1.8 2.2 l-1.8 2.2 l-1.8 -2.2 Z M34 74 l1.6 2 l-1.6 2 l-1.6 -2 Z" fill="$M" opacity=".8"/>`},
+  /* 裂刃家族：双生侧刃 */
+  split:{g:"twin",gw:30,
+    d:"M20 13 L22.8 22 L22.8 84 L20 90 L17.2 84 L17.2 22 Z",
+    hl:"M20 13 L22.8 22 L22.8 84 L20 90 L21.4 84 L21.4 22.4 Z",
+    fl:"M20 24 L20 82",
+    orn:`<path d="M26 7 L31.5 17 L31.5 81 L28.8 87 L26.4 81 L26.4 19 Z" fill="$U" stroke="$C" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M14 7 L8.5 17 L8.5 81 L11.2 87 L13.6 81 L13.6 19 Z" fill="$U" stroke="$C" stroke-width=".7" stroke-linejoin="round"/>
+      <path d="M14 34 L17.2 38.5 M26 34 L22.8 38.5 M14 56 L17.2 60.5 M26 56 L22.8 60.5" stroke="$M" stroke-width="1.1" stroke-linecap="round" opacity=".85"/>
+      <circle cx="20" cy="48" r="2.6" fill="$M" opacity=".9"/>
+      <path d="M26 47 L31 47 M14 47 L9 47" stroke="$M" stroke-width=".8" opacity=".5"/>`},
+  /* 城堡家族：要塞巨剑 */
+  bastion:{g:"block",gw:32,
+    d:"M20 2 L26 10 L26 14 L30 14 L30 88 L10 88 L10 14 L14 14 L14 10 Z",
+    hl:"M25.4 14 L30 14 L30 88 L25.4 88 Z",
+    fl:"M10 27 L30 27 M10 45 L30 45 M10 63 L30 63 M10 77 L30 77",
+    orn:`<path d="M15.5 32 L20 34.8 L24.5 32 L24.5 43.2 L20 46.8 L15.5 43.2 Z" fill="$G" stroke="$M" stroke-width=".8" stroke-linejoin="round"/>
+      <circle cx="20" cy="39.8" r="2" fill="$M"/>
+      <rect x="13.4" y="52" width="2.2" height="8.6" rx="1.1" fill="#0a0707" opacity=".5"/>
+      <rect x="24.4" y="52" width="2.2" height="8.6" rx="1.1" fill="#0a0707" opacity=".5"/>
+      <circle cx="13" cy="82.4" r="1" fill="$M"/><circle cx="27" cy="82.4" r="1" fill="$M"/>
+      <path d="M20 14 L20 88" stroke="$M" stroke-opacity=".22" stroke-width=".8"/>`},
+  /* 圣剑家族：叶尖长刃 + 圣环 */
+  holy:{g:"wing",gw:28,
+    d:"M20 2 C24.2 10 24.6 20 24.6 34 L24.6 84 L20 90 L15.4 84 L15.4 34 C15.4 20 15.8 10 20 2 Z",
+    hl:"M20 2 C24.2 10 24.6 20 24.6 34 L24.6 84 L20 90 L21.5 84 L21.5 34 C21.5 21 21.4 11 20 2 Z",
+    fl:"M20 14 L20 82",
+    orn:`<path d="M11.6 22 Q20 2.6 28.4 22" fill="none" stroke="$M" stroke-opacity=".8" stroke-width="1.3" stroke-linecap="round"/>
+      <circle cx="20" cy="27" r="4.4" fill="none" stroke="$M" stroke-width="1.3"/>
+      <path d="M20 21.4 L20 32.6 M14.4 27 L25.6 27" stroke="$M" stroke-width="1.3"/>
+      <path d="M20 39 L20 80" stroke="#fff" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M10.5 38 L14 42 M29.5 38 L26 42 M10.5 62 L14 58 M29.5 62 L26 58" stroke="$M" stroke-width="1.1" stroke-linecap="round" opacity=".75"/>`},
+  /* 世界树家族：枝干之剑 */
+  tree:{g:"root",gw:26,
+    d:"M20 3 L24 12 L24 84 L20 90 L16 84 L16 12 Z",
+    hl:"M20 3 L24 12 L24 84 L20 90 L21.4 84 L21.4 12.4 Z",
+    fl:"M20 10 L20 84",
+    orn:`<path d="M20 28 C14 24 11 20 10 12 M20 28 C26 24 29 20 30 12 M20 46 C13 43 10 39 9 32 M20 46 C27 43 30 39 31 32 M20 64 C14 61 11 58 10 52 M20 64 C26 61 29 58 30 52 M20 80 C15 78 12 75 11 70 M20 80 C25 78 28 75 29 70" stroke="$G" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+      <circle cx="10" cy="12" r="2" fill="$M"/><circle cx="30" cy="12" r="2" fill="$M"/><circle cx="9" cy="32" r="1.9" fill="$M"/><circle cx="31" cy="32" r="1.9" fill="$M"/><circle cx="10" cy="52" r="1.7" fill="$M"/><circle cx="30" cy="52" r="1.7" fill="$M"/><circle cx="11" cy="70" r="1.5" fill="$M"/><circle cx="29" cy="70" r="1.5" fill="$M"/>
+      <circle cx="15.4" cy="17.4" r="1.3" fill="$M" opacity=".8"/><circle cx="24.6" cy="17.4" r="1.3" fill="$M" opacity=".8"/><circle cx="14.6" cy="37" r="1.2" fill="$M" opacity=".8"/><circle cx="25.4" cy="37" r="1.2" fill="$M" opacity=".8"/>
+      <ellipse cx="20" cy="48" rx="2.3" ry="3.1" fill="none" stroke="$M" stroke-width=".8" opacity=".6"/>`},
+  /* 鱼刃家族：鳍棘之剑 */
+  fish:{g:"fin",gw:24,
+    d:"M20 2 C28 14 28 40 24.6 66 L20 90 L15.4 66 C12 40 12 14 20 2 Z",
+    hl:"M20 2 C28 14 28 40 24.6 66 L20 90 L21.6 66 C24.6 40 24.6 14 20 2 Z",
+    fl:"M20 24 L20 82",
+    orn:`<path d="M16 30 Q9 27 5.5 17 M24 30 Q31 27 34.5 17 M15.6 46 Q9.4 44 6.4 35 M24.4 46 Q30.6 44 33.6 35 M16.4 62 Q11 60 8.6 53 M23.6 62 Q29 60 31.4 53" stroke="$G" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <path d="M5.5 17 L8 22 M34.5 17 L32 22 M6.4 35 L9 38 M33.6 35 L31 38 M8.6 53 L10.6 56 M31.4 53 L29.4 56" stroke="$M" stroke-width="1" opacity=".7" stroke-linecap="round"/>
+      <circle cx="20" cy="15.5" r="2.1" fill="$M"/><circle cx="20.7" cy="15.1" r=".75" fill="#000" opacity=".65"/>
+      <path d="M17 24 q3 2.2 6 0 M17 30 q3 2.2 6 0 M17 36 q3 2.2 6 0" stroke="$M" stroke-width=".8" fill="none" opacity=".5"/>`},
+  /* 送葬剑家族：棺形剑 */
+  funeral:{g:"cross",gw:24,
+    d:"M17 4 L23 4 L27.5 19 L26 46 L23.2 80 L20 90 L16.8 80 L14 46 L12.5 19 Z",
+    hl:"M22.6 6 L24.6 17 L23.6 46 L21.6 80 L20.6 86 L20.6 6 Z",
+    fl:"",
+    orn:`<path d="M20 24 L20 46 M14.4 31 L25.6 31" stroke="$M" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+      <circle cx="20" cy="56" r="1.7" fill="$M"/>
+      <path d="M17.4 66 q2.6 2 5.2 0 M18 74 q2 1.6 4 0" stroke="$M" stroke-width=".85" fill="none" opacity=".55"/>
+      <path d="M12 92 L12 102 L15 98.6 L18 102.4 L20.6 97.4 M28 92 L28 102 L25 98.6 L22 102.4 L19.4 97.4" fill="none" stroke="$G" stroke-width="1.3" stroke-linejoin="round" opacity=".85"/>`}
+};
+/* 护手样式：按家族区分轮廓（参数 gw = 护手宽） */
+const GUARDS={
+  bar(gw){const x=20-gw/2;return `<rect x="${x}" y="85.6" width="${gw}" height="6.4" rx="1.8" fill="$G" stroke="$M" stroke-opacity=".6" stroke-width=".6"/>
+    <rect x="${x+.9}" y="86.5" width="${gw-1.8}" height="1.5" rx=".7" fill="#fff" opacity=".22"/>
+    <circle cx="${x+2.2}" cy="89.6" r="1" fill="$M"/><circle cx="${x+gw-2.2}" cy="89.6" r="1" fill="$M"/>`},
+  block(gw){const x=20-gw/2;return `<path d="M${x} 84.4 L${x+3} 84.4 L${x+3} 88 L${x+gw-3} 88 L${x+gw-3} 84.4 L${x+gw} 84.4 L${x+gw} 92 L${x} 92 Z" fill="$G" stroke="$M" stroke-opacity=".55" stroke-width=".6" stroke-linejoin="round"/>
+    <rect x="${x+.9}" y="88.8" width="${gw-1.8}" height="2" fill="#000" opacity=".18"/>
+    <circle cx="${x+3.4}" cy="90.2" r="1.05" fill="$M"/><circle cx="${x+gw-3.4}" cy="90.2" r="1.05" fill="$M"/>`},
+  wing(gw){const s=(gw/28).toFixed(3);return `<g transform="translate(20 0) scale(${s} 1) translate(-20 0)">
+    <path d="M20 88 C16 86 11 85 6 88 C9 87 11 88.6 13.4 91.6 C15 90.2 17 89.8 20 90.6 Z" fill="$G" stroke="$M" stroke-opacity=".55" stroke-width=".6" stroke-linejoin="round"/>
+    <path d="M20 88 C24 86 29 85 34 88 C31 87 28.6 88.6 26.6 91.6 C25 90.2 23 89.8 20 90.6 Z" fill="$G" stroke="$M" stroke-opacity=".55" stroke-width=".6" stroke-linejoin="round"/>
+    <path d="M8.4 88.4 C11 88 13 89 15 91.2 M31.6 88.4 C29 88 27 89 25 91.2" stroke="$M" stroke-width=".8" fill="none" opacity=".7"/>
+    <circle cx="20" cy="89" r="3.4" fill="$G" stroke="$M" stroke-width=".8"/><circle cx="20" cy="89" r="1.7" fill="$M"/></g>`},
+  gear(gw){const rx=gw/2-1.4;let t=`<ellipse cx="20" cy="89.2" rx="${rx}" ry="4" fill="$G" stroke="$M" stroke-opacity=".55" stroke-width=".6"/>`;
+    for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2;const x=20+Math.cos(a)*rx,y=89.2+Math.sin(a)*4;
+      t+=`<path d="M${x.toFixed(2)} ${y.toFixed(2)} L${(x+Math.cos(a)*2.8).toFixed(2)} ${(y+Math.sin(a)*2.8).toFixed(2)}" stroke="$G" stroke-width="2.1" stroke-linecap="round"/>`}
+    return t+`<circle cx="20" cy="89.2" r="2.4" fill="$M"/><circle cx="20" cy="89.2" r="1" fill="#000" opacity=".35"/>`},
+  claw(gw){return `<path d="M20 89 C${20-gw*.22} 86 ${20-gw*.4} 87 ${20-gw*.46} 93.2 C${20-gw*.34} 91 ${20-gw*.24} 92 ${20-gw*.12} 91.6 Z" fill="$G" stroke="$M" stroke-opacity=".5" stroke-width=".5" stroke-linejoin="round"/>
+    <path d="M20 89 C${20+gw*.22} 86 ${20+gw*.4} 87 ${20+gw*.46} 93.2 C${20+gw*.34} 91 ${20+gw*.24} 92 ${20+gw*.12} 91.6 Z" fill="$G" stroke="$M" stroke-opacity=".5" stroke-width=".5" stroke-linejoin="round"/>
+    <ellipse cx="20" cy="89" rx="5.2" ry="3.4" fill="$G" stroke="$M" stroke-opacity=".55" stroke-width=".6"/>
+    <path d="M16.4 87.8 L18 86.2 L18.6 88.4 M23.6 87.8 L22 86.2 L21.4 88.4" fill="$G" stroke="$M" stroke-width=".5" stroke-linejoin="round"/>
+    <circle cx="20" cy="88.6" r="2" fill="$M"/>`},
+  diamond(gw){const x=20-gw/2;return `<path d="M20 84 L${x+gw-2.5} 89 L20 94 L${x+2.5} 89 Z" fill="$G" stroke="$M" stroke-opacity=".7" stroke-width=".7" stroke-linejoin="round"/>
+    <circle cx="20" cy="89" r="2.1" fill="$M"/><path d="M20 85.6 L20 92.4" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
+    <path d="M${x+5.2} 87.2 l1.4 1.8 l-1.4 1.8 l-1.4 -1.8 Z M${x+gw-5.2} 87.2 l1.4 1.8 l-1.4 1.8 l-1.4 -1.8 Z" fill="$M" opacity=".85"/>`},
+  twin(gw){return `<path d="M${20-gw*.5} 84.6 L${20-gw*.26} 84.6 L${20-gw*.12} 89.4 L${20-gw*.2} 92.8 L${20-gw*.36} 90 Z" fill="$G" stroke="$M" stroke-opacity=".5" stroke-width=".5" stroke-linejoin="round"/>
+    <path d="M${20+gw*.5} 84.6 L${20+gw*.26} 84.6 L${20+gw*.12} 89.4 L${20+gw*.2} 92.8 L${20+gw*.36} 90 Z" fill="$G" stroke="$M" stroke-opacity=".5" stroke-width=".5" stroke-linejoin="round"/>
+    <rect x="${20-gw*.13}" y="86.4" width="${gw*.26}" height="5" rx="1.2" fill="$G" stroke="$M" stroke-opacity=".65" stroke-width=".6"/>
+    <circle cx="20" cy="89" r="1.6" fill="$M"/>`},
+  root(gw){const l=(20-gw*.46).toFixed(1),r=(20+gw*.46).toFixed(1),m1=(20-gw*.24).toFixed(1),m2=(20+gw*.24).toFixed(1),k1=(20-gw*.1).toFixed(1),k2=(20+gw*.24).toFixed(1),k3=(20+gw*.1).toFixed(1),k4=(20+gw*.3).toFixed(1),k5=(20-gw*.3).toFixed(1);
+    return `<path d="M21 87.4 C${m1} 85 ${(20-gw*.36).toFixed(1)} 86 ${l} 82.2 C${(20-gw*.4).toFixed(1)} 88 ${k5} 91 ${k1} 91.8 M19 87.4 C${m2} 85 ${(20+gw*.36).toFixed(1)} 86 ${r} 82.2 C${(20+gw*.4).toFixed(1)} 88 ${k4} 91 ${k3} 91.8" fill="none" stroke="$G" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="20" cy="88.6" r="3.6" fill="$G" stroke="$M" stroke-width=".7"/><circle cx="20" cy="88.6" r="1.6" fill="$M"/>
+      <circle cx="${(20-gw*.34).toFixed(1)}" cy="84.2" r="1.6" fill="$M" opacity=".9"/><circle cx="${(20+gw*.34).toFixed(1)}" cy="84.2" r="1.6" fill="$M" opacity=".9"/>`},
+  fin(gw){const x=20-gw/2;return `<path d="M${x} 82 C${x+gw*.2} 86 ${x+gw*.36} 88 20 88.6 C${x+gw*.64} 88 ${x+gw*.8} 86 ${x+gw} 82 C${x+gw*.86} 90 ${x+gw*.7} 93 20 93.6 C${x+gw*.3} 93 ${x+gw*.14} 90 ${x} 82 Z" fill="$G" stroke="$M" stroke-opacity=".55" stroke-width=".6" stroke-linejoin="round"/>
+    <path d="M${x+gw*.18} 85.4 L${x+gw*.3} 91 M${x+gw*.34} 86.6 L${x+gw*.4} 92.2 M${x+gw*.66} 86.6 L${x+gw*.6} 92.2 M${x+gw*.82} 85.4 L${x+gw*.7} 91" stroke="$M" stroke-width=".8" opacity=".65"/>
+    <circle cx="20" cy="90" r="2" fill="$M"/>`},
+  cross(gw){const x=20-gw/2;return `<path d="M${x} 86.6 L15.8 86.6 L15.8 85 L18.4 85 L18.4 86.6 L21.6 86.6 L21.6 85 L24.2 85 L24.2 86.6 L${x+gw} 86.6 L${x+gw} 91.4 L25 91.4 L25 93.4 L22.4 93.4 L22.4 91.4 L17.6 91.4 L17.6 93.4 L15 93.4 L15 91.4 L${x} 91.4 Z" fill="$G" stroke="$M" stroke-opacity=".55" stroke-width=".6" stroke-linejoin="round"/>
+    <circle cx="20" cy="89" r="2.8" fill="$G" stroke="$M" stroke-width=".7"/>
+    <circle cx="19" cy="88.6" r=".85" fill="#000" opacity=".55"/><circle cx="21" cy="88.6" r=".85" fill="#000" opacity=".55"/>
+    <path d="M19.6 90.4 L20.4 90.4" stroke="#000" stroke-width=".7" opacity=".55"/>`}
+};
+/* 皮肤：仅改变配色与材质，不影响任何数值（原版无此系统） */
+const SKINS={
+  ember:{n:"炉火余烬",b1:"#ff9a45",b2:"#fff3e2",b3:"#c85a26",guard:"#b5713a",hilt:"#5a3b28",gem:"#ffd08a",glow:"#ff7a25"},
+  frost:{n:"霜寒蓝钢",b1:"#5b9fc9",b2:"#eaf7ff",b3:"#2c5f8a",guard:"#7fb8d8",hilt:"#2c3a46",gem:"#bfeaff",glow:"#6fc8f0"},
+  holy:{n:"圣辉白金",b1:"#d9b45a",b2:"#fffbe8",b3:"#a97c28",guard:"#e8cd80",hilt:"#4a3a22",gem:"#fff3b0",glow:"#ffdf80"},
+  void:{n:"幽影紫晶",b1:"#7b5aa8",b2:"#e9dcff",b3:"#3a2358",guard:"#9b78c8",hilt:"#2a1e3a",gem:"#d9b6ff",glow:"#a86ce0"},
+  blood:{n:"龙血红纹",b1:"#b83232",b2:"#ffd6c4",b3:"#5c1414",guard:"#9a3c34",hilt:"#3a1c1a",gem:"#ff8a6a",glow:"#e04a3a"},
+  prism:{n:"炫彩虹光",b1:"#ff5a8a",b2:"#ffe27a",b3:"#5ac8ff",guard:"#9d8ae0",hilt:"#3a3050",gem:"#ffffff",glow:"#c8a0ff",prism:1}
+};
+const SKIN_IDS=Object.keys(SKINS);
+const CODEX_KEY="forgetax_codex_v1", SKIN_KEY="forgetax_skin_v1";
+function loadArr(k){try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
+function saveArr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function loadSkin(){try{const v=localStorage.getItem(SKIN_KEY);return SKINS[v]?v:"ember"}catch(e){return "ember"}}
+let CODEX=loadArr(CODEX_KEY), skinId=loadSkin(), svgSeq=0;
+function unlockForm(key){
+  if(CODEX.includes(key))return false;
+  CODEX.push(key);saveArr(CODEX_KEY,CODEX);return true;
+}
+/* 图鉴条目：key -> 形态定义（用于面板展示） */
+function codexEntries(){
+  const out=[];
+  COMMON_FORMS.forEach((f,i)=>out.push({key:"basic/"+i,n:f.n,sh:f.sh,fam:"basic",peak:[0,3,6][i],lane:null}));
+  LANES.forEach((ln,j)=>LANE_FORMS[ln].forEach((f,i)=>out.push({key:"lane/"+ln+"/"+i,n:f.n,sh:f.sh,fam:"lane",peak:[9,12][i],lane:ln})));
+  Object.keys(FAMILIES).forEach(fid=>{
+    const F=FAMILIES[fid];
+    F.forms.forEach((nm,i)=>out.push({key:fid+"/"+i,n:nm,sh:F.sh,fam:fid,peak:F.m?i*2:15+i*3,lane:null,merchant:!!F.m}));
+  });
+  return out;
+}
+
+/* 24 天配额：原版当前版（11 月 17 日更新后）逐日精确值，4 月 15 日 1,800 → 5 月 8 日 4,000,000
+   （见 ForgeTax.tools 贡品日历）；第 25 天起为无尽模式，每日 ×1.3 */
+const QUOTAS=[1800,2100,2600,3350,4350,5700,8700,13200,21000,32000,49000,75000,115000,175000,265000,400000,580000,800000,1100000,1450000,1900000,2450000,3150000,4000000];
+const LAST_DAY=24;   // 第 24 天（5 月 8 日）上贡后进入巨龙战
+const ENDLESS_START=25;
+
+/* ---------- 状态 ---------- */
+let S=null, uid=0, heatRAF=null, frenzyTick=null, audioCtx=null;
+const $=s=>document.querySelector(s);
+function fmtUnit(n){
+  if(!isFinite(n))return "∞";
+  if(n<0)return "-"+fmtUnit(-n);
+  const sh=x=>x.toFixed(2).replace(/\.0+$/,"").replace(/(\.\d)0$/,"$1");
+  const sci=()=>{const e=Math.floor(Math.log10(n));return (n/Math.pow(10,e)).toFixed(3).replace(/\.?0+$/,"")+"E+"+e;};
+  if(n>=1e15)return sci();
+  const U=[[1e12,"T"],[1e9,"B"],[1e6,"M"]];
+  for(let i=0;i<U.length;i++){
+    const u=U[i][0],x=n/u;
+    if(x<1)continue;
+    if(Math.round(x*100)/100>=1000){                 // 两位小数四舍五入后进位到上一档
+      if(i>0)return sh(n/U[i-1][0])+U[i-1][1];
+      return sci();
+    }
+    return sh(x)+U[i][1];
+  }
+  return Math.round(n).toLocaleString("en-US");
+}
+const fmt=n=>fmtUnit(n);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const has=id=>S.relics.includes(id);
+
+function newState(){
+  return {
+    v:2,day:1, fury:0, gold:0, phase:"play",
+    swords:[], anvilId:null, offering:[], relics:[],
+    relicShop:[], freeRelic:true, rerollCost:150, freeRerolls:0,
+    shop:[], shopTotal:0, shopBought:0, consumables:{}, effects:{noBreak:0,forced:null},
+    frenzyUntil:0, frenzySword:null, rewind:0,
+    selected:null, emberBonus:0, journal:[], logCount:0,
+    stats:{hammers:0,broken:0,best:0,great:0},
+    relicHits:{}, lastSnapshot:null, lastBroken:null,
+    pendingRelic:null, credits:0, relicSlots:8, ticketMods:{damage:0,keep:0,success:0,great:0},
+    endless:false, dragonWins:0, doorInstalled:false,
+    tributeFamilies:[], battle:null, endReason:null,
+    frenzyCount:0, endlessFullPay:0, crystalCharges:0, previewResult:null, carryCredit:0,
+    pardonUsed:false, dayLog:[],
+    // 原版遗物用到的本局/本日临时状态
+    supplyExtra:0, supplyPending:0, ledgerPending:0, chrysalisDue:0,
+    chrysalisPending:false, inherit:null, molarPending:0, scrapTribute:0,
+    hookUsed:false, wireUsed:false, ironBoughtVisit:0, shopExtraPending:0,
+    syringeStacks:0, lastFrenzyEnd:0, furnaceBonus:0
+  };
+}
+let battleTimer=null;
+
+/* ---------- 音效（Web Audio 合成） ---------- */
+/* 移动端浏览器要求音频上下文在用户手势中创建/恢复 */
+function unlockAudio(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+  }catch(e){}
+}
+function tone(freq,dur,type,vol,slide){
+  if(SETTINGS.muted)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const c=audioCtx,o=c.createOscillator(),g=c.createGain();
+    if(c.state==="suspended")c.resume();
+    o.type=type||"triangle";o.frequency.setValueAtTime(freq,c.currentTime);
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,slide),c.currentTime+dur);
+    g.gain.setValueAtTime(vol||.12,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+dur);
+    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);
+  }catch(e){}
+}
+function noise(dur,vol){
+  if(SETTINGS.muted)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const c=audioCtx,len=Math.floor(c.sampleRate*dur),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    if(c.state==="suspended")c.resume();
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+    const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;g.gain.value=vol||.12;
+    src.connect(g);g.connect(c.destination);src.start();
+  }catch(e){}
+}
+function sfx(k){
+  if(k==="hit"){tone(1250,.16,"triangle",.14,420);noise(.09,.10)}
+  else if(k==="success"){tone(660,.1,"sine",.10,990);setTimeout(()=>tone(990,.16,"sine",.09,1320),70)}
+  else if(k==="great"){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.28,"sine",.10),i*75))}
+  else if(k==="break"){noise(.5,.28);tone(180,.5,"sawtooth",.14,50)}
+  else if(k==="damage"){tone(300,.2,"square",.07,150)}
+  else if(k==="keep"){tone(420,.08,"sine",.05)}
+  else if(k==="bell"){[784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,1.1,"sine",.10),i*130))}
+  else if(k==="frenzy"){[392,523,659,880].forEach((f,i)=>setTimeout(()=>tone(f,.5,"triangle",.11),i*90))}
+  else if(k==="dragon"){tone(70,1.2,"sawtooth",.18,42);noise(.9,.12)}
+  else if(k==="coin"){tone(1300,.09,"square",.06,1900)}
+}
+
+/* ---------- 剑 ---------- */
+function makeSword(level,opt){
+  opt=opt||{};
+  const lv=level||0;
+  const lane=opt.lane||pick(LANES);
+  const family=opt.family||pick(FAM_BY_LANE[lane]);
+  return {id:++uid,level:lv,peak:lv,extra:opt.extra||1,heated:false,heat:0,burning:false,
+    charges:opt.charges||0,phoenix:1,strikes:0,loc:"rack",born:S?S.day:1,
+    lane,family,merchant:!!opt.merchant,cocoon:opt.cocoon!==false,
+    goldBonus:0,successTickets:0,greatTickets:0,lifetimeSuccess:opt.lifetimeSuccess||0,
+    lastRes:null,prevRes:null,matchCount:0,consecSG:0,consecHold:0,bellStacks:0,idolStage:Math.floor(lv/4),
+    splice:0,scorch:0,paperweight:false,nextGreat:0,nextSuccess:0,greatStreak:0,damageStackKings:0,
+    cornerstone:false,seedHolds:0,seedShield:0,spineDmg:0,spineShield:0,
+    successes:0,lastBonus:null,inheritBreakCut:opt.inheritBreakCut||0,neverForged:opt.neverForged!==false};
+}
+/* 价值 = (基础 + 木炭袋) × 1.5^等级 × 大成功累积倍率 + 遗物加值，再乘印记类百分比 */
+function swordValue(s){
+  let v=(320+(has("charcoal")?150:0))*Math.pow(1.5,s.level)*s.extra+(s.goldBonus||0);
+  if(has("ironsignet"))v*=1.25;
+  if(has("dragonsignet")&&s.level>=12)v*=1.5;
+  return Math.round(v);
+}
+/* 形态由历史最高等级 peak 决定，损伤掉级不回退；+15 前不泄漏隐藏家族 */
+function formOf(s){
+  const peak=Math.max(0,s&&s.peak!=null?s.peak:(s?s.level:0));
+  if(s&&s.merchant&&MERCHANT_FAMS.includes(s.family)){
+    const F=FAMILIES[s.family]||FAMILIES.worldtree;
+    const st=Math.min(F.forms.length-1,Math.floor(peak/2));
+    return {key:s.family+"/"+st,name:F.forms[st],sh:F.sh,fam:s.family,famName:F.n,c:F.c,stage:st,peak};
+  }
+  if(peak<=8){
+    const i=peak<=2?0:peak<=5?1:2,f=COMMON_FORMS[i];
+    return {key:"basic/"+i,name:f.n,sh:f.sh,fam:"basic",famName:"共用",c:f.c||"#a8b0b8",stage:i,peak};
+  }
+  const ln=(s&&s.lane)||"heavy";
+  if(peak<=14){
+    const i=peak<=11?0:1,f=LANE_FORMS[ln][i];
+    return {key:"lane/"+ln+"/"+i,name:f.n,sh:f.sh,fam:"lane",famName:"通道",c:f.c||"#c9a06a",stage:2+i,peak};
+  }
+  const fid=(s&&s.family)||"citadel";
+  const F=FAMILIES[fid]||FAMILIES.citadel;
+  const st=Math.min(5,Math.floor((peak-15)/3));
+  return {key:fid+"/"+st,name:F.forms[st],sh:F.sh,fam:fid,famName:F.n,c:F.c,stage:st+3,peak};
+}
+function swordName(s){return formOf(s).name+" +"+s.level}
+function updatePeak(s){
+  if(!s)return;
+  const before=formOf(s).key;
+  if(s.level>(s.peak||0))s.peak=s.level;
+  const f=formOf(s);
+  if(f.key!==before){
+    const fresh=unlockForm(f.key);
+    journal("✦ 新外观录入图鉴：「"+f.name+"」（最高 +"+s.peak+"）","great");
+    if(fresh){sfx("coin");toast("新 外 观","#ffd166")}
+  }
+}
+function swordSVG(s,size,forcePrism){
+  const f=formOf(s||{level:0,peak:0,lane:"heavy",family:"citadel"});
+  const sk=SKINS[skinId]||SKINS.ember;
+  const sh=SHAPES[f.sh]||SHAPES.slim;
+  const h=size||46,w=Math.round(h/3);
+  const frenzy=!!(forcePrism||(s&&S&&S.frenzyUntil>Date.now()&&S.frenzySword===s.id));
+  const prism=frenzy||!!sk.prism;
+  const gid="blade"+(++svgSeq),aid="aura"+(++svgSeq);
+  const famDef=FAMILIES[f.fam];
+  const isFinal=!!famDef&&f.stage===famDef.forms.length-1;
+  /* 形态越靠后剑身越厚重（按阶段微宽），终形带光环与浮游晶屑 */
+  const isM=!!(famDef&&famDef.m);
+  const sx=1+Math.min(f.stage,isM?10:6)*(famDef?(isM?0.011:0.024):0.018);
+  const gw=sh.gw||20,gx=20-gw/2;
+  const glow=(s&&s.heated)?"drop-shadow(0 0 8px #ff7a25)":"drop-shadow(0 0 6px "+sk.glow+"88)";
+  const stops=prism
+    ?'<stop offset="0" stop-color="#ff5a8a"/><stop offset=".25" stop-color="#ffd166"/><stop offset=".5" stop-color="#7fe0a0"/><stop offset=".75" stop-color="#7fb8ff"/><stop offset="1" stop-color="#c79bff"/>'
+    :`<stop offset="0" stop-color="${sk.b1}"/><stop offset=".48" stop-color="${sk.b2}"/><stop offset="1" stop-color="${sk.b3}"/>`;
+  const C=prism?"#ffd166":sk.b1,G=prism?"#c8a0ff":sk.guard,M=prism?"#ffffff":sk.gem;
+  const fill=t=>t.split("$C").join(C).split("$G").join(G).split("$M").join(M).split("$U").join(`url(#${gid})`);
+  const auraC=prism?"#ffd166":(famDef&&famDef.c)||sk.glow;
+  /* 阶段装饰：+阶 1 泛光描边 → 2 血槽发亮 → 3/4 护手生翼 → 终形光环 */
+  const hlEl=sh.hl?`<path d="${sh.hl}" fill="#fff" opacity="${prism?".3":".22"}"/>`:"";
+  const flEl=sh.fl?`<path d="${sh.fl}" stroke="${M}" stroke-opacity="${f.stage>=2?".82":".55"}" stroke-width="${f.stage>=2?"1.2":".9"}" fill="none"/>`:"";
+  let fins="";
+  if(f.stage>=3)fins+=`<path d="M${(gx+1.6).toFixed(1)} 86 L${(gx-2.4).toFixed(1)} 74.5 L${(gx+3.6).toFixed(1)} 79.5 Z M${(gx+gw-1.6).toFixed(1)} 86 L${(gx+gw+2.4).toFixed(1)} 74.5 L${(gx+gw-3.6).toFixed(1)} 79.5 Z" fill="$G" stroke="$M" stroke-opacity=".5" stroke-width=".5" stroke-linejoin="round"/>`;
+  if(f.stage>=4)fins+=`<path d="M${(gx+.6).toFixed(1)} 85.5 L${(gx-3.2).toFixed(1)} 66 L${(gx+2).toFixed(1)} 75.5 Z M${(gx+gw-.6).toFixed(1)} 85.5 L${(gx+gw+3.2).toFixed(1)} 66 L${(gx+gw-2).toFixed(1)} 75.5 Z" fill="$G" stroke="$M" stroke-opacity=".5" stroke-width=".5" stroke-linejoin="round"/>`;
+  /* 商人线 11 个阶段：第 5 阶起每阶多一枚浮游晶屑 */
+  const motePos=[[6,24],[34,32],[4.8,46],[35.2,54],[6.4,62],[33.6,70],[8,14],[32,40],[4.4,74],[35.6,20]];
+  const moteN=isM&&f.stage>=5?f.stage-4:0;
+  let motes="";
+  for(let i=0;i<moteN&&i<motePos.length;i++){const m=motePos[i];motes+=`<path d="M${m[0]} ${m[1]-2.2} l1.7 2.2 l-1.7 2.2 l-1.7 -2.2 Z" fill="${M}" opacity=".85"/>`}
+  const aura=isFinal?`<ellipse class="finaura" cx="20" cy="48" rx="15" ry="51" fill="url(#${aid})"/>
+    <path d="M6.6 21 l2 3 l-2 3 l-2 -3 Z M33.4 38 l1.8 2.8 l-1.8 2.8 l-1.8 -2.8 Z M5.8 60 l1.6 2.4 l-1.6 2.4 l-1.6 -2.4 Z" fill="${M}" opacity=".85"/>`:"";
+  return `<svg width="${w}" height="${h}" viewBox="0 0 40 120" style="filter:${glow};flex:0 0 auto" aria-label="${f.name}">
+    <defs>
+      <linearGradient id="${gid}" x1="0" x2="1">${stops}</linearGradient>
+      ${isFinal?`<radialGradient id="${aid}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${auraC}" stop-opacity=".42"/><stop offset=".6" stop-color="${auraC}" stop-opacity=".15"/><stop offset="1" stop-color="${auraC}" stop-opacity="0"/></radialGradient>`:""}
+    </defs>
+    ${motes}
+    ${aura}
+    <g class="${prism?"prismblade":""}">
+      <g transform="translate(20 0) scale(${sx.toFixed(3)} 1) translate(-20 0)">
+        <path d="${sh.d}" fill="url(#${gid})" stroke="${C}" stroke-width=".9" stroke-linejoin="round"/>
+        ${hlEl}
+        ${f.stage>=1?`<path d="${sh.d}" fill="none" stroke="${M}" stroke-opacity=".5" stroke-width=".65"/>`:""}
+        ${flEl}
+        ${sh.orn?fill(sh.orn):""}
+      </g>
+      ${fins?fill(fins):""}
+      ${fill((GUARDS[sh.g]||GUARDS.bar)(gw))}
+      <rect x="17" y="92.4" width="6" height="16.4" rx="1.3" fill="${sk.hilt}" stroke="#000" stroke-opacity=".4" stroke-width=".5"/>
+      <path d="M17 96.4 L23 99.2 M17 100.4 L23 103.2 M17 104.4 L23 107.2" stroke="${G}" stroke-opacity=".6" stroke-width="1"/>
+      <circle cx="20" cy="112.2" r="3.5" fill="${G}" stroke="${M}" stroke-opacity=".65" stroke-width=".6"/>
+      <circle cx="20" cy="112.2" r="1.4" fill="${M}"/>
+    </g>
+  </svg>`;
+}
+function getSword(id){return S.swords.find(s=>s.id===id)}
+
+/* ---------- 抽签概率（锻造手记：下一锤精确概率） ----------
+   原版当前版：1,000 张票的牌堆，基础票 9 Break / 3 Damage / 5 Hold / 11 Success / 2 Great；
+   Break 堆按剑等级加权，其余四堆按 3:5:11:2 分剩余份额。
+   加票类遗物稀释 Break，减票类直接削 Break 堆，减破坏率类加权后乘算。 */
+const BREAK_PTS=[[0,0],[1,1.8],[2,5.9],[3,12.9],[4,24.8],[5,29.7],[6,34.7],[7,38.3],[8,41.8],[9,44.3],
+  [10,46.7],[12,50.5],[15,54.5],[18,59.4],[21,63.9],[24,66.6],[27,69.3],[30,72],[40,73.8],
+  [50,75.5],[75,79],[100,82],[150,86.7],[200,90],[250,90.8],[299,91.5]];
+function breakCurve(lv){
+  if(lv>=299)return 91.5;
+  for(let i=1;i<BREAK_PTS.length;i++){
+    if(lv<=BREAK_PTS[i][0]){
+      const a=BREAK_PTS[i-1],b=BREAK_PTS[i];
+      return a[1]+(b[1]-a[1])*(lv-a[0])/(b[0]-a[0]);
+    }
+  }
+  return 91.5;
+}
+function baseQuota(){
+  return S.endless?Math.round(QUOTAS[LAST_DAY-1]*Math.pow(1.3,S.day-LAST_DAY)):QUOTAS[Math.min(S.day-1,LAST_DAY-1)];
+}
+function todayQuota(){
+  const base=baseQuota();
+  const cut=has("royalchange")?(S.carryCredit||0):0;
+  return Math.max(0,Math.round(base*(has("lifetime")?0.7:1)-cut));
+}
+/* 遗物生效计数（用于「遗物生效明细」面板） */
+function hit(rid){S.relicHits[rid]=(S.relicHits[rid]||0)+1}
+/* 抽签票堆：1,000 张票，基础 9 破坏 / 3 损伤 / 5 维持 / 11 成功 / 2 大成功；
+   破坏堆按等级加权，其余四堆按 3:5:11:2 分剩余份额。
+   加票/改票类遗物改底票，减票类削 Break 堆，减破坏率类在加权后乘算。 */
+function tickets(s){
+  const lv=s?s.level:0;
+  const inFrenzy=!!(s&&S.frenzyUntil>Date.now()&&S.frenzySword===s.id);
+  const syr=inFrenzy&&has("syringe");
+  let t={damage:3,keep:5,success:11,great:2};
+  if(has("sickle"))t={damage:6,keep:6,success:6,great:6};      // 镰刀与锤子：所有结果底票设为 6
+  if(has("bluntmallet")){t.damage-=1;t.success+=1}
+  if(has("whetstone")){t.keep-=2;t.success+=2}
+  if(has("thornweight")){t.keep-=2;t.damage+=2}
+  if(has("patientweight")){t.damage-=2;t.keep+=4}
+  if(has("abyssalpearl")){t.damage+=4;t.success-=4}
+  if(has("bentnail"))t.success+=4;
+  if(has("royalspike"))t.success+=6;
+  if(has("goldennail"))t.great+=2;
+  if(has("oracledie"))t.great+=4;
+  if(has("sealingstone"))t.keep+=2;
+  if(has("seed"))t.keep+=2;
+  if(s){
+    t.success+=(s.successTickets||0)+(s.lifetimeSuccess||0)+(s.nextSuccess||0);
+    t.great+=(s.greatTickets||0)+(s.nextGreat||0);
+    if(has("kingsseal")&&(s.damageStackKings||0)>=10)t.great+=4;
+  }
+  if(has("manacore")&&inFrenzy)t.great+=10;
+  const tm=S.ticketMods||{};                                    // 本局永久票（命运刀 / 剑鞘 / 商人票）
+  for(const k of ["damage","keep","success","great"])t[k]+=(tm[k]||0);
+  for(const k in t)t[k]=Math.max(0,t[k]);
+  // 破坏堆与减票类
+  let bw=21*breakCurve(lv)/(100-breakCurve(lv));
+  if(has("lifetime"))bw*=8/9;   // −1 Break
+  if(has("ironcomb"))bw*=8/9;   // −1 Break
+  if(has("ironhoop"))bw*=7/9;   // −2 Break
+  if(inFrenzy&&!syr){
+    const other=t.damage+t.keep+t.success+t.great;
+    const out={break:0};for(const k in t)out[k]=other>0?t[k]/other*100:0;return out;
+  }
+  if(syr){t.damage=0;t.keep=0;t.success=0}   // 多巴胺注射器：入神中只剩破坏与大成功
+  // 减破坏率类：加权后乘算
+  let pMul=1;
+  if(has("blackknot"))pMul*=0.85;
+  if(has("tongs")&&lv>=6)pMul*=0.75;
+  if(has("scorch")&&s&&s.scorch>0)pMul*=(1-0.04*Math.min(5,s.scorch));
+  if(has("splice")&&s&&s.splice>0)pMul*=(1-0.15*Math.min(4,s.splice));
+  if(has("paperweight")&&s&&s.paperweight)pMul*=0.65;
+  if(has("thricecrown")&&s&&s.greatStreak>0)pMul*=(1-(0.35+(s.greatStreak>=2?0.10:0)+(s.greatStreak>=3?0.10:0)));
+  if(has("syringe")&&syr)pMul*=(1-0.05*Math.min(10,S.syringeStacks||0));
+  if(has("lifetime")&&s&&s.cocoon)pMul*=0.8;
+  if(s&&s.inheritBreakCut)pMul*=(1-s.inheritBreakCut);
+  const other=t.damage+t.keep+t.success+t.great;
+  const total=other+bw;
+  const pB=Math.max(0,Math.min(1,(total>0?bw/total:0)*pMul));
+  const out={break:pB*100},rem=100-out.break;
+  if(other>0){out.damage=t.damage/other*rem;out.keep=t.keep/other*rem;out.success=t.success/other*rem;out.great=t.great/other*rem;}
+  else{out.damage=0;out.keep=rem;out.success=0;out.great=0;}
+  return out;
+}
+function drawResult(odds){
+  let r=Math.random()*100,acc=0;
+  for(const k of ["break","damage","keep","success","great"]){acc+=odds[k];if(r<acc)return k}
+  return "keep";
+}
+
+/* ---------- 日志 / 提示 ---------- */
+function journal(msg,kind){
+  S.journal.unshift({msg:"D"+S.day+" · "+msg,kind:kind||""});
+  if(S.journal.length>40)S.journal.pop();
+}
+function toast(msg,color){
+  const d=document.createElement("div");d.className="toast";d.textContent=msg;
+  d.style.color=color||"#ffd08a";document.body.appendChild(d);
+  setTimeout(()=>d.remove(),1300);
+}
+function eventbar(msg){const e=$("#eventbar");if(e)e.textContent=msg}
+
+/* ---------- 加热 ---------- */
+function startHeat(id){
+  const s=getSword(id);if(!s||s.heated||s.burning||S.anvilId)return;
+  s.burning=true;s.heat=0;render();
+  // 加热速度：磨损握把 +15%；着魔的风箱入神中 +25%；多巴胺注射器入神中每层 +5%
+  let speed=1;
+  if(has("worngrip")){speed*=1.15;hit("worngrip")}
+  if(has("bellows")&&S.frenzyUntil>Date.now()){speed*=1.25;hit("bellows")}
+  if(has("syringe")&&S.frenzyUntil>Date.now())speed*=1+0.05*Math.min(10,S.syringeStacks||0);
+  let last=performance.now();
+  const step=now=>{
+    if(!s.burning||!getSword(s.id)){heatRAF=null;return}
+    const dt=(now-last)/1000;last=now;
+    s.heat+=dt*38*speed;
+    const bar=$("#heatbarFill"),msg=$("#heatmsg");
+    if(bar)bar.style.width=Math.min(100,s.heat)+"%";
+    if(msg)msg.textContent=s.heat<100?("加热中… "+Math.round(Math.min(100,s.heat))+"%"):"⚠ 已烧红，再不取出就会烧毁！";
+    if(s.heat>=100&&!s.heated){s.heated=true;tone(880,.18,"sine",.09,1320);render()}
+    if(s.heat>=145){
+      s.burning=false;heatRAF=null;
+      S.swords=S.swords.filter(x=>x.id!==s.id);
+      journal("剑坯在熔炉中烧毁了","break");sfx("break");toast("烧毁","#ff7a4a");
+      render();return;
+    }
+    if(s.heated&&s.heat>=100){
+      // 玩家可随时取出
+    }
+    heatRAF=requestAnimationFrame(step);
+  };
+  heatRAF=requestAnimationFrame(step);
+}
+function takeFromFurnace(id){
+  const s=getSword(id);if(!s)return;
+  s.burning=false;if(heatRAF){cancelAnimationFrame(heatRAF);heatRAF=null}
+  if(s.heated){sfx("coin");journal("取出烧红的剑坯","sys")}
+  else journal("取出未烧红的剑坯（无炉火护佑）","sys");
+  render();
+}
+
+/* ---------- 交互：放置 ---------- */
+function toAnvil(id){
+  const s=getSword(id);if(!s||S.anvilId)return;
+  if(s.loc==="offering")return;
+  s.burning=false;if(heatRAF){cancelAnimationFrame(heatRAF);heatRAF=null}
+  s.loc="anvil";S.anvilId=id;S.selected=null;S.syringeStacks=0;
+  S.lastSnapshot=null;S.lastBroken=null;   // 换剑后回溯失效（原版：离开铁砧前有效）
+  render();
+}
+function fromAnvil(){
+  if(!S.anvilId)return;const s=getSword(S.anvilId);
+  if(s)s.loc="rack";S.anvilId=null;S.syringeStacks=0;
+  S.lastSnapshot=null;S.lastBroken=null;render();
+}
+function toOffering(id){
+  const s=getSword(id);if(!s||s.loc==="offering"||s.id===S.anvilId)return;
+  s.loc="offering";S.offering.push(s.id);
+  sfx("coin");journal("献上 "+swordName(s)+"（"+fmt(swordValue(s))+" G）","sys");
+  render();
+}
+function backFromOffering(id){
+  const s=getSword(id);if(!s)return;
+  s.loc="rack";S.offering=S.offering.filter(x=>x!==id);render();
+}
+function discardSword(id){
+  const s=getSword(id);if(!s||s.id===S.anvilId)return;
+  S.swords=S.swords.filter(x=>x.id!==id);
+  S.offering=S.offering.filter(x=>x!==id);
+  journal("丢弃 "+swordName(s),"sys");render();
+}
+
+/* ---------- 锤击 ---------- */
+const FRENZY_DUR=4000;
+function frenzyDur(){return FRENZY_DUR+(has("wick")?2000:0)}
+function addGoldBonus(s,amt,rid){
+  s.goldBonus=(s.goldBonus||0)+amt;s.lastBonus={kind:"gold",amt};
+  if(rid)hit(rid);
+}
+function mulExtra(s,f,rid,amt,label){
+  s.extra*=f;s.lastBonus={kind:"pct",amt:amt!=null?amt:(f-1)};
+  if(rid)hit(rid);
+  if(label)journal(label,"sys");
+}
+function endFrenzy(){
+  if(!S)return;
+  const fid=S.frenzySword;
+  S.frenzyUntil=0;S.frenzySword=null;S.syringeStacks=0;
+  if(has("headlessbell")){
+    const s=fid?getSword(fid):null;
+    if(s){s.level+=2;hit("headlessbell");updatePeak(s);journal("无头铃：入神结束，+" + s.level + "（"+fmt(swordValue(s))+" G）","success")}
+  }
+}
+function hammer(){
+  const id=S.anvilId;if(!id)return;
+  let s=getSword(id);if(!s)return;
+  if(s.burning){toast("先取出熔炉中的剑","#ff9a6a");return}
+  const odds=tickets(s);
+  const inFrenzy=S.frenzyUntil>Date.now()&&S.frenzySword===id;
+  let res;
+  if(S.effects.forced){
+    res=S.effects.forced;S.effects.forced=null;S.previewResult=null;
+    journal("双面祭坛：下一锤被定为「"+RESULT_NAMES[res]+"」","sys");
+  }else{
+    res=S.previewResult||drawResult(odds);
+    if(S.previewResult){S.previewResult=null;journal("水晶球的预言应验了","sys")}
+  }
+  // 票堆类遗物：每锤生效一次（用于明细计数）
+  ["bentnail","whetstone","thornweight","patientweight","abyssalpearl","royalspike","goldennail","oracledie","sealingstone","seed","sickle","blackknot","ironcomb","ironhoop","lifetime"].forEach(r=>{if(has(r))hit(r)});
+  if(has("tongs")&&s.level>=6)hit("tongs");
+  if(has("manacore")&&inFrenzy)hit("manacore");
+  if(has("kingsseal")&&(s.damageStackKings||0)>=10)hit("kingsseal");
+  const snapshot={sword:JSON.parse(JSON.stringify(s)),
+    gold:S.gold,credits:S.credits||0,emberBonus:S.emberBonus,broken:S.stats.broken,
+    frenzyUntil:S.frenzyUntil,frenzySword:S.frenzySword,
+    scrapTribute:S.scrapTribute||0,ticketMods:JSON.parse(JSON.stringify(S.ticketMods||{})),
+    wireUsed:S.wireUsed,ledgerPending:S.ledgerPending||0,molarPending:S.molarPending||0,inherit:S.inherit?JSON.parse(JSON.stringify(S.inherit)):null};
+  S.lastSnapshot=snapshot;
+  const firstStrike=s.strikes===0;
+  // 保护层：裂龙鳞（无论结果都消耗；只在破坏时挡下）
+  let scaleProtect=false;
+  if(S.effects.noBreak>0){S.effects.noBreak--;scaleProtect=true;if(res==="break")hit("dragonscale")}
+  let protectDmg=false,seedGuard=false;
+  if(res==="break"){
+    if(scaleProtect){res="keep";journal("裂龙鳞挡下了破坏（无论结果都会消耗）","sys")}
+    else if(inFrenzy&&!has("syringe")){res="keep"}   // 入神免破坏（多巴胺注射器会失去这条保护）
+    else if(s.heated&&s.strikes<3){res="keep";journal("炉火护佑：新剑前 3 锤免破坏","sys")}
+    else if(has("wire")&&!S.wireUsed){S.wireUsed=true;res="damage";hit("wire");journal("缠线剑鞘：今天的第一次破坏改为损伤","sys")}
+    else if(has("cornerstone")&&!s.cornerstone){s.cornerstone=true;res="damage";hit("cornerstone");journal("不屈基石：本剑第一次破坏改为损伤","sys")}
+    else if(has("spine")&&s.spineShield>0){s.spineShield--;res="damage";protectDmg=true;hit("spine");journal("巨人脊柱：破坏改为损伤（不充能）","sys")}
+    else if(has("seed")&&s.seedShield>0){s.seedShield--;res="keep";seedGuard=true;journal("永恒之种：破坏改为维持（不充能）","sys")}
+    else if(has("phoenix")&&s.phoenix>0){s.phoenix--;res="phoenix";hit("phoenix");journal("不死鸟之灰护住了这把剑（价值 −30%）","great")}
+  }
+  s.strikes++;
+  S.stats.hammers++;
+  // 动画
+  const hm=$("#hammer"),bs=$("#bigsword");
+  if(hm){hm.classList.remove("down");void hm.offsetWidth;hm.classList.add("down")}
+  if(bs){bs.classList.remove("hit");void bs.offsetWidth;bs.classList.add("hit")}
+  spawnSparks(res);sfx("hit");
+
+  const before=swordValue(s);
+  const wasLast=s.lastRes;
+  const prevGreat=s.greatStreak||0;
+  s.nextGreat=0;s.nextSuccess=0;
+  const hadPaper=s.paperweight;s.paperweight=false;
+  let msg="",color="#ffd08a",kind="";
+
+  if(res==="break"){
+    S.stats.broken++;
+    if(has("chalice")){
+      const pv=Math.round((320+(has("charcoal")?150:0))*Math.pow(1.5,s.peak)*s.extra+(s.goldBonus||0));
+      const add=Math.round(pv*(inFrenzy?0.4:0.3));
+      S.scrapTribute=(S.scrapTribute||0)+add;hit("chalice");
+      journal("殡葬者的圣杯：残料献上 "+fmt(add)+" G（最高价值的 "+(inFrenzy?"40":"30")+"%）","sys");
+    }
+    if(has("molar")&&s.level>=4){S.molarPending=6;hit("molar");journal("饥饿的臼齿：下一把新剑永久 +6 成功票","sys")}
+    if(has("dawnrestored")||has("brokenholy")||has("dawnscabbard")){
+      let pct,chg,cut,rid;
+      if(has("dawnrestored")){pct=0.7;chg=7;cut=Math.min(0.5,0.015*s.level);rid="dawnrestored"}
+      else if(has("brokenholy")&&has("dawnscabbard")){pct=0.7;chg=7;cut=Math.min(0.5,0.015*s.level);rid="dawnrestored"}
+      else if(has("dawnscabbard")){pct=0.4;chg=4;cut=0;rid="dawnscabbard"}
+      else{pct=0.3;chg=3;cut=0;rid="brokenholy"}
+      if(!S.inherit||pct>S.inherit.pct)S.inherit={pct,chg,cut,lv:s.level,rid};
+      hit(rid);journal("遗产：碎剑 +"+s.level+" 的 "+Math.round(pct*100)+"% 由下一把新剑继承（充能 +"+chg+"）","sys");
+    }
+    if(has("ossuary")&&s.level>=7){
+      const pr=s.prevRes||"success";S.ticketMods[pr]=(S.ticketMods[pr]||0)+1;hit("ossuary");
+      journal("藏骨堂王之剑鞘：本局永久 +1 张「"+RESULT_NAMES[pr]+"」票","great");
+    }
+    if(has("undertakerledger")&&s.level>=7){
+      S.ledgerPending=Math.min(3,(S.ledgerPending||0)+1);hit("undertakerledger");
+      journal("殡葬者账簿：明天多送 1 把剑（"+S.ledgerPending+" / 3）","sys");
+    }
+    S.lastBroken=s;
+    S.swords=S.swords.filter(x=>x.id!==id);S.anvilId=null;
+    S.offering=S.offering.filter(x=>x!==id);
+    if(S.frenzySword===id){S.frenzyUntil=0;S.frenzySword=null;S.syringeStacks=0}
+    msg="破 坏";color="#ff5b4d";kind="break";sfx("break");
+    journal("✖ "+swordName(s)+" 碎裂，"+fmt(before)+" G 化为乌有","break");
+    const app=document.getElementById("app");if(app){app.classList.add("shake");setTimeout(()=>app.classList.remove("shake"),320)}
+  }else if(res==="phoenix"){
+    s.extra*=0.7;
+    msg="不死鸟之灰";color="#ffd166";kind="great";sfx("damage");
+    journal("不死鸟之灰：挡下破坏，价值 −30%（+"+s.level+" · "+fmt(swordValue(s))+" G）","great");
+  }else if(res==="damage"){
+    const v1=swordValue(s);
+    s.level=Math.max(0,s.level-1);
+    const v2=swordValue(s);
+    if(has("crown")&&v1>v2){s.extra*=((v1+v2)/2)/v2;s.lastBonus={kind:"pct",amt:(v1-v2)/(2*v2)};hit("crown");journal("裂冠：保留了 "+fmt(Math.round((v1-v2)/2))+" G 的损失价值","sys")}
+    if(has("splice")&&s.splice<4){s.splice++;hit("splice")}
+    if(has("apron"))addGoldBonus(s,300,"apron");
+    if(has("wristwatch")&&!inFrenzy){s.charges++;hit("wristwatch")}
+    if(has("kingsseal")){s.damageStackKings=(s.damageStackKings||0)+1;hit("kingsseal")}
+    if(has("seed")&&!seedGuard){s.seedHolds++;if(s.seedHolds>=5){s.seedHolds=0;s.seedShield=Math.min(2,s.seedShield+1);hit("seed");journal("永恒之种：已存 "+s.seedShield+" 层护盾（下一次破坏 → 维持）","sys")}}
+    if(has("spine")&&!protectDmg){s.spineDmg++;if(s.spineDmg>=3){s.spineDmg=0;s.spineShield=1;hit("spine");journal("巨人脊柱：已就绪（下一次破坏 → 损伤）","sys")}}
+    if(has("oath")&&Math.random()<0.7){s.level+=1;hit("oath");journal("不破之誓：损伤改为 +1 级（+"+s.level+"）","great")}
+    if(has("blinddie"))s.nextGreat=3;
+    if(has("thirdeye"))s.nextSuccess=8;
+    msg="损 伤";color="#e08a5a";kind="";sfx("damage");
+    journal("损伤：降为 +"+s.level+"（"+fmt(swordValue(s))+" G）","");
+  }else if(res==="keep"){
+    if(has("teacup"))mulExtra(s,1.08,"teacup",0.08);
+    if(has("sealingstone")){
+      s.consecHold=(s.consecHold||0)+1;
+      if(s.consecHold>=2){s.consecHold=0;s.level+=1;hit("sealingstone");journal("封印石：连续 2 次维持 → +1 级（+"+s.level+"）","success")}
+    }
+    if(has("chainedhourglass")&&!inFrenzy){s.charges++;hit("chainedhourglass")}
+    if(has("windbell")){if(s.bellStacks<3){s.bellStacks++;hit("windbell")}}
+    if(has("sleepingember")&&Math.random()<0.7){s.level+=1;hit("sleepingember");journal("沉睡余烬：维持 → +1 级（+"+s.level+"）","success")}
+    if(has("emptycup")){s.greatTickets++;hit("emptycup")}
+    if(has("sealedheart")&&inFrenzy){S.frenzyUntil+=400;hit("sealedheart");journal("封印之心：入神剩余时间 +0.4 秒","sys")}
+    if(has("seed")&&!seedGuard){s.seedHolds++;if(s.seedHolds>=5){s.seedHolds=0;s.seedShield=Math.min(2,s.seedShield+1);hit("seed");journal("永恒之种：已存 "+s.seedShield+" 层护盾（下一次破坏 → 维持）","sys")}}
+    if(has("blinddie"))s.nextGreat=3;
+    if(has("thirdeye"))s.nextSuccess=8;
+    if(has("paperweight")){s.paperweight=true}
+    msg="维 持";color="#9b9089";sfx("keep");
+    journal("维持：纹丝不动","");
+  }
+  if(res==="success"||res==="great"){
+    const base=res==="great"?2:1;
+    const lvBefore=s.level;
+    s.level+=base;
+    if(res==="great"){
+      s.extra*=2.5/2.25;S.stats.great++;
+      if(inFrenzy&&has("glasshourglass")){s.level+=3;hit("glasshourglass");journal("玻璃沙漏：入神中的大成功额外 +3 级","great")}
+      s.greatStreak=(s.greatStreak||0)+1;
+    }
+    if(has("stamp"))addGoldBonus(s,180,"stamp");
+    if(has("doubleknot")){
+      s.consecSG=(s.consecSG||0)+1;
+      if(s.consecSG>=2){s.consecSG=0;mulExtra(s,1.15,"doubleknot",0.15,"双结：连续 2 次成功/大成功 → 价值 +15%")}
+    }
+    if(has("dragonheart"))mulExtra(s,1.2,"dragonheart",0.2,"龙之心：价值 +20%");
+    if(has("collar")&&inFrenzy)mulExtra(s,1.05,"collar",0.05);
+    if(has("echohammer")&&Math.random()<0.3){s.level+=1;hit("echohammer");journal("回音锤：额外 +1 级（+"+s.level+"）","success")}
+    if(has("scorch")&&!inFrenzy&&s.scorch<5){s.scorch++;hit("scorch")}
+    if(has("bronzecog")){s.successes++;if(s.successes%2===0){s.successTickets++;hit("bronzecog");journal("青铜齿轮：本剑成功票 +1（共 "+s.successTickets+"）","sys")}}
+    if(has("driveshaft")){s.dsCount=(s.dsCount||0)+1;if(s.dsCount>=2){s.dsCount=0;s.level+=2;hit("driveshaft");journal("不熄传动轴：每 2 次成功额外 +2 级（+"+s.level+"）","success")}}
+    if(has("windbell")&&s.bellStacks>0){s.level+=s.bellStacks;hit("windbell");journal("小风铃：额外 +"+s.bellStacks+" 级（+"+s.level+"）","success");s.bellStacks=0}
+    if(has("interlock")&&s.lastRes==="damage"){s.level+=2;hit("interlock");journal("互锁砝码：损伤后接成功 → 额外 +2 级（+"+s.level+"）","success")}
+    if(has("firstbrand")&&firstStrike){s.level+=3;hit("firstbrand");journal("第一道烙印：第一锤成功 → 额外 +3 级（+"+s.level+"）","great")}
+    if(has("kingsseal")&&(s.damageStackKings||0)>0){s.level+=s.damageStackKings;hit("kingsseal");journal("败王之印：+"+s.damageStackKings+" 级（+"+s.level+"）","great");s.damageStackKings=0}
+    if(res==="great"){
+      msg="大 成 功";color="#ffd166";kind="great";sfx("great");
+      journal("★ 大成功：+"+s.level+" · "+fmt(swordValue(s))+" G","great");
+    }else{
+      msg="成 功";color="#7fe0a0";kind="success";sfx("success");
+      journal("成功：+"+s.level+" · "+fmt(swordValue(s))+" G","success");
+    }
+  }
+  // 连续结果：蜡像 / 双生镜 / 三锻之冠 / 双结 重置
+  if(res!=="break"&&res!=="phoenix"){
+    if(wasLast===res)s.matchCount=(s.matchCount||0)+1;else s.matchCount=1;
+    if(s.matchCount>=2){
+      s.matchCount=0;
+      if(has("waxeffigy")){addGoldBonus(s,300,"waxeffigy");journal("蜡像：连续 2 次相同结果 → 价值 +300 G","sys")}
+      if(has("mirror")&&s.lastBonus){
+        if(s.lastBonus.kind==="pct"){s.extra*=1+s.lastBonus.amt;hit("mirror");journal("双生镜：重复上一次价值加成（+"+Math.round(s.lastBonus.amt*100)+"%）","sys")}
+        else if(s.lastBonus.kind==="gold"){s.goldBonus+=s.lastBonus.amt;hit("mirror");journal("双生镜：重复上一次价值加成（+"+s.lastBonus.amt+" G）","sys")}
+      }
+    }
+    s.lastRes=res;
+    if(res!=="phoenix")s.prevRes=res;
+  }else if(res==="phoenix"){s.lastRes="phoenix"}
+  if(res!=="keep"){s.consecHold=0;s.paperweight=false}
+  if(res!=="success"&&res!=="great"){s.consecSG=0}
+  if(res!=="great")s.greatStreak=0;  // 三锻之冠：其他结果重置
+  // 束缚神像：首次达到 +4/+8/+12… 价值 +15%
+  if(s.level>0&&has("boundidol")){
+    const st=Math.floor(s.level/4);
+    if(st>(s.idolStage||0)){const d=st-(s.idolStage||0);s.extra*=Math.pow(1.15,d);s.idolStage=st;s.lastBonus={kind:"pct",amt:0.15};hit("boundidol");journal("束缚神像：首次达到 +"+(st*4)+" → 价值 +15%","great")}
+  }
+  // 孪生封印：存活锤击 2% 复制这把剑
+  if(res!=="break"&&has("twins")&&Math.random()<0.02){
+    const cp=JSON.parse(JSON.stringify(s));cp.id=++uid;cp.loc="rack";cp.heated=false;cp.burning=false;cp.charges=0;
+    S.swords.push(cp);hit("twins");journal("孪生封印：复制了一把「"+swordName(cp)+"」","great");toast("孪 生 复 制","#d8b6f5");
+  }
+  toast(msg,color);
+  if(S.anvilId&&getSword(S.anvilId))updatePeak(getSword(S.anvilId));
+  S.stats.best=Math.max(S.stats.best,swordValue(s));
+
+  // 入神充能
+  if(S.anvilId&&getSword(S.anvilId)){
+    const cur=getSword(S.anvilId);
+    if(inFrenzy){
+      if(has("syringe"))S.syringeStacks=Math.min(10,(S.syringeStacks||0)+1);   // 入神期间不增加充能
+      if(res==="success"||res==="great"||res==="keep"){/* 入神中继续 */ }
+    }else{
+      cur.charges++;
+      if(has("emberlocket")&&firstStrike){cur.charges+=2;hit("emberlocket");journal("余烬吊坠：第一锤入神充能 +2","sys")}
+      const need=10;
+      if(cur.charges>=need){
+        cur.charges=0;
+        const dur=frenzyDur();
+        if(has("wick"))hit("wick");
+        S.frenzyUntil=Date.now()+dur;S.frenzySword=cur.id;S.syringeStacks=0;S.frenzyCount=(S.frenzyCount||0)+1;
+        sfx("frenzy");toast("入 神","#ff9a45");
+        journal("◆ 入神！"+Math.round(dur/1000)+" 秒内剑不会碎裂"+(has("syringe")?"（多巴胺注射器：只剩破坏与大成功！）":""),"great");
+        grantAch("hammertime");
+        startFrenzyTimer();
+      }
+    }
+  }
+  eventbar("第 "+S.stats.hammers+" 锤 · "+RESULT_NAMES[res]+" · 当前价值 "+fmt(S.anvilId&&getSword(S.anvilId)?swordValue(getSword(S.anvilId)):0)+" G");
+  checkAchievements();
+  render();
+}
+function spawnSparks(res){
+  const st=$("#anvilStage");if(!st)return;
+  const n=res==="great"?16:res==="break"?12:7;
+  const ch=res==="break"?"✦":res==="great"?"✧":"·";
+  for(let i=0;i<n;i++){
+    const d=document.createElement("span");d.className="spark";d.textContent=ch;
+    d.style.left=(45+Math.random()*10)+"%";d.style.top=(50+Math.random()*12)+"%";
+    d.style.setProperty("--dx",(Math.random()*160-80)+"px");
+    d.style.setProperty("--dy",(-20-Math.random()*90)+"px");
+    d.style.color=res==="break"?"#ff6a4a":res==="great"?"#ffd166":"#ffb066";
+    st.appendChild(d);setTimeout(()=>d.remove(),600);
+  }
+}
+function startFrenzyTimer(){
+  if(frenzyTick)clearInterval(frenzyTick);
+  frenzyTick=setInterval(()=>{
+    if(!S||S.frenzyUntil<=Date.now()){
+      if(frenzyTick){clearInterval(frenzyTick);frenzyTick=null}
+      if(S){endFrenzy();journal("入神结束","sys");render()}
+      return;
+    }
+    const bar=$("#frenzyFill");if(bar)bar.style.width=((S.frenzyUntil-Date.now())/frenzyDur()*100)+"%";
+    const lab=$("#frenzyLabel");
+    if(lab)lab.textContent="◆ 入神 "+((S.frenzyUntil-Date.now())/1000).toFixed(1)+"s · "+(has("syringe")?"只剩破坏与大成功！":"剑不会碎裂")+(has("sealedheart")?" · 维持 +0.4s":"");
+  },80);
+}
+
+/* ---------- 敲铃 / 结算 ---------- */
+function offeringSum(){return S.offering.reduce((a,id)=>{const s=getSword(id);return a+(s?swordValue(s):0)},0)+(S.scrapTribute||0)}
+function ringBell(){
+  if(S.phase!=="play")return;
+  const sum=offeringSum(),quota=todayQuota();
+  S.lastSnapshot=null;S.lastBroken=null;
+  sfx("bell");
+  let gain=Math.round(sum);
+  S.gold+=gain;
+  journal("🔔 敲铃：贡品 "+fmt(sum)+" G / 配额 "+fmt(quota)+" G，返还 "+fmt(gain)+" G","sys");
+  const ok=sum>=quota, furyBefore=S.fury;
+  // 王室的零钱：超额上贡的 50% 结转抵扣明日配额
+  if(has("royalchange")){
+    S.carryCredit=Math.max(0,Math.round((sum-quota)*0.5));
+    if(S.carryCredit>0){hit("royalchange");journal("👑 王室的零钱：结转 "+fmt(S.carryCredit)+" G 抵扣明日配额","sys")}
+  }
+  // 原版规则：起始 3 道警告（墙上红色龙印），欠贡划掉一道；足额上贡只是「不增加怒火」，不会清零或恢复
+  if(!ok)S.fury++;
+  if(sum>=quota*5)grantAch("nochange");
+  if(ok&&furyBefore===2)grantAch("lastchance");
+  if(ok&&has("taxtally")){S.credits=(S.credits||0)+1;hit("taxtally");journal("税务计数：足额上贡 → 剑币 +1（余 "+S.credits+"）","sys")}
+  if(S.endless&&ok){S.endlessFullPay=(S.endlessFullPay||0)+1;if(S.endlessFullPay>=3)grantAch("lifelongjob");if(S.endlessFullPay===3&&!ACHIEVED.includes("lifelongjob"))grantAch("lifelongjob")}
+  // 契约日历：记下当天结算结果（含死亡 / 第 24 天进入龙战的那次敲铃）
+  if(!S.dayLog)S.dayLog=[];
+  S.dayLog.push({d:S.day,q:quota,s:sum,g:gain,ok:ok,f:S.fury});
+  // 记下上贡过的剑家族：龙战会复用这些剑的招式
+  S.swords.filter(s=>S.offering.includes(s.id)).forEach(s=>{
+    const f=formOf(s),fam=(f.fam==="basic"||f.fam==="lane")?s.family:f.fam;
+    if(DRAGON_MOVES[fam])S.tributeFamilies.push(fam);
+  });
+  // 贡台上的剑全部被收走，留在剑架上的才是龙战的武器
+  S.swords=S.swords.filter(s=>!S.offering.includes(s.id));
+  S.offering=[];
+  S.scrapTribute=0;
+  if(S.anvilId&&!getSword(S.anvilId))S.anvilId=null;
+  if(!ok){
+    sfx("dragon");
+    journal("巨龙怒火 +1（"+S.fury+"/3）","break");
+  }
+  // 巨龙赦免状：仅剩 1 次警告时才出现，任何死因免死一次并降 1 级怒火
+  if(S.fury>=3&&has("dragonpardon")&&!S.pardonUsed){
+    S.pardonUsed=true;S.relics=S.relics.filter(r=>r!=="dragonpardon");S.fury=2;
+    sfx("great");toast("巨 龙 赦 免","#ffd166");
+    journal("🐉 巨龙赦免状生效：免死一次，怒火降为 2 / 3","great");
+  }
+  if(S.fury>=3){
+    S.phase="dead";S.endReason="fury";grantAch("nowhiring");
+    updateMeta(false);render();showEnd(false,"fury");return;
+  }
+  // 契约最后一天（第 24 天，5 月 8 日）敲铃后不是结束，而是巨龙战
+  if(!S.endless&&S.day>=LAST_DAY){S.phase="battle";render();startDragonFight(false);return}
+  S.day++;
+  newDay();
+  showSettle(ok,sum,quota,gain);
+}
+function newDay(){
+  if(heatRAF){cancelAnimationFrame(heatRAF);heatRAF=null}
+  S.frenzyUntil=0;S.frenzySword=null;S.syringeStacks=0;if(frenzyTick){clearInterval(frenzyTick);frenzyTick=null}
+  S.effects={noBreak:0,forced:null};
+  S.lastSnapshot=null;S.lastBroken=null;S.previewResult=null;
+  // 每日重置的原版遗物计数
+  S.hookUsed=false;S.wireUsed=false;S.ironBoughtVisit=0;
+  S.freeRerolls=has("voucher")?2:0;
+  if(has("voucher"))hit("voucher");
+  if(S.supplyPending){S.supplyExtra=(S.supplyExtra||0)+S.supplyPending;S.supplyPending=0}
+  const extra=(S.supplyExtra||0)+(S.ledgerPending||0);S.ledgerPending=0;
+  spawnSwords(3+extra);
+  if(has("chrysalis")&&S.day>=(S.chrysalisDue||0)){
+    spawnSwords(3,{plain:true});S.relics=S.relics.filter(r=>r!=="chrysalis");
+    journal("临界的蛹：2 天期满，送来 3 把基础剑后消失","great");
+  }
+  S.relicShop=shuffle(relicPool().filter(r=>!S.relics.includes(r))).slice(0,3);
+  // 原版：巨龙赦免状仅在剩 1 次警告（怒火 2/3）时出现在遗物商店
+  if(S.fury===2&&!S.relics.includes("dragonpardon")&&!S.pardonUsed&&S.relicShop.length)S.relicShop[0]="dragonpardon";
+  S.freeRelic=false;S.rerollCost=150;
+  S.shop=(S.day%3===0)?genShop():[];S.shopTotal=S.shop.length;S.shopBought=0;
+  if(has("crystalball"))S.crystalCharges=Math.min(7,(S.crystalCharges||0)+1);
+  journal("—— 第 "+S.day+" 天，配额 "+fmt(todayQuota())+" G ——","sys");
+  render();
+}
+function spawnSwords(n,opt){
+  opt=opt||{};
+  const lanes=shuffle(LANES);
+  for(let i=0;i<n;i++){
+    const o={lane:lanes[i%3]};
+    if(!opt.plain&&S.inherit){
+      const ih=S.inherit;S.inherit=null;
+      const lv=Math.max(0,Math.round((ih.lv||0)*ih.pct));
+      o.charges=ih.chg||0;o.neverForged=true;if(ih.cut)o.inheritBreakCut=ih.cut;
+      const s=makeSword(lv,o);S.swords.push(s);unlockForm(formOf(s).key);
+      journal("遗产继承：新剑起始 +"+lv+"，入神充能 +"+(ih.chg||0)+(ih.cut?"，破坏率 −"+Math.round(ih.cut*100)+"%":""),"great");
+      continue;
+    }
+    if(!opt.plain&&S.molarPending){
+      o.lifetimeSuccess=S.molarPending;S.molarPending=0;
+      journal("饥饿的臼齿：这把新剑永久 +"+o.lifetimeSuccess+" 成功票","sys");
+    }
+    const s=makeSword(0,o);S.swords.push(s);unlockForm(formOf(s).key);
+  }
+}
+function shopPrice(c,pass){
+  const raw=baseQuota()*(c.pct||0);
+  let v=Math.ceil((raw-1e-6)/10)*10;
+  v=Math.max(c.min||0,v);
+  if(pass)v=Math.ceil((v*0.65-1e-6)/10)*10;
+  return v;
+}
+/* 幽灵商人：每 3 天到访；原版货单按天数解锁（第 3 天裂龙鳞+悔恨的发条；第 6 天起加冷星屑与一种票；
+   第 18 天起加商人信用架），并兼卖铁剑；《游魂账簿》使下次到访多带 2 件货 */
+function genShop(){
+  const pass=has("underworldpass"),list=[];
+  const add=id=>{const c=CONSUMABLES[id];list.push({id,price:shopPrice(c,pass)})};
+  add("dragonscale");add("rewind");
+  if(S.day>=6){add("star");add(pick(TICKET_CONS))}
+  if(S.day>=18)add("creditstand");
+  add("ironsword");
+  let extra=S.shopExtraPending||0;S.shopExtraPending=0;
+  for(let i=0;i<extra;i++)add(pick(TICKET_CONS));
+  return list;
+}
+
+/* ---------- 遗物 / 商人 ---------- */
+function buyRelic(idx){
+  if(S.pendingRelic!==null)return;
+  const rid=S.relicShop[idx];if(!rid)return;
+  const maxSlots=S.relicSlots||8;
+  if(rid!=="fateknife"&&S.relics.length>=maxSlots){toast("遗物架已满（"+maxSlots+" 格），按 X 丢弃","#ff9a6a");return}
+  if(!S.freeRelic){
+    if((S.credits||0)>0){S.credits--;takeRelic(idx,null);return}
+    const avail=S.swords.filter(s=>s.id!==S.anvilId&&!S.offering.includes(s.id));
+    if(!avail.length){toast("没有可用来兑换的剑","#ff9a6a");return}
+    S.pendingRelic=idx;showPickSword(avail,"用哪把剑兑换遗物？","在这里，每一把剑都一样值钱");return;
+  }
+  takeRelic(idx,null);
+}
+function takeRelic(idx,paidId){
+  const rid=S.relicShop[idx];if(!rid)return;
+  if(paidId){
+    S.swords=S.swords.filter(s=>s.id!==paidId);
+    if(has("hook")&&!S.hookUsed){S.hookUsed=true;S.credits=(S.credits||0)+2;hit("hook");journal("收藏家之钩：今天第一次用剑兑换 → 剑币 +2","sys")}
+  }
+  S.pendingRelic=null;
+  if(!SEEN_RELICS.includes(rid)){SEEN_RELICS.push(rid);saveArr(SEEN_KEY,SEEN_RELICS)}
+  const R=RELICS[rid];
+  sfx("great");
+  if(rid==="fateknife"){
+    const k=pick(["damage","keep","success","great"]);
+    S.ticketMods=S.ticketMods||{damage:0,keep:0,success:0,great:0};
+    S.ticketMods[k]=(S.ticketMods[k]||0)-1;
+    journal("✦ 雕刻命运的刀：本局永久移除 1 张「"+RESULT_NAMES[k]+"」底票（立刻消耗，不占遗物格）","great");
+    toast("移除 1 张"+RESULT_NAMES[k]+"底票","#d8b6f5");
+  }else{
+    S.relics.push(rid);
+    if(rid==="crystalball")S.crystalCharges=7;
+    if(rid==="chrysalis")S.chrysalisDue=S.day+2;
+    if(rid==="permit")S.supplyPending=(S.supplyPending||0)+1;
+    if(rid==="ledger")S.shopExtraPending=(S.shopExtraPending||0)+2;
+    toast("获得遗物 · "+R.name,"#d8b6f5");
+    journal("✦ 获得遗物「"+R.name+"」","great");
+    // 融合：残破圣剑 + 黎明的剑鞘 → 黎明重塑圣剑
+    if(has("brokenholy")&&has("dawnscabbard")&&!has("dawnrestored")){
+      S.relics=S.relics.filter(r=>r!=="brokenholy"&&r!=="dawnscabbard");S.relics.push("dawnrestored");
+      if(!SEEN_RELICS.includes("dawnrestored")){SEEN_RELICS.push("dawnrestored");saveArr(SEEN_KEY,SEEN_RELICS)}
+      journal("✦ 残破圣剑 + 黎明的剑鞘 → 融合为「黎明重塑圣剑」！","great");toast("融 合 · 黎明重塑圣剑","#ffd166");
+    }
+  }
+  checkAchievements();
+  if(S.freeRelic){S.freeRelic=false;S.relicShop=[];journal("另外两个初始遗物消失了","sys")}
+  else S.relicShop=S.relicShop.filter(r=>r!==rid);
+  hideOverlay();render();
+}
+function rerollRelics(){
+  if((S.freeRerolls||0)>0){S.freeRerolls--;hit("voucher")}
+  else{
+    if(S.gold<S.rerollCost){toast("金币不足","#ff9a6a");return}
+    S.gold-=S.rerollCost;S.rerollCost+=50;
+  }
+  S.relicShop=shuffle(relicPool().filter(r=>!S.relics.includes(r))).slice(0,3);
+  sfx("coin");render();
+}
+function discardRelic(i){
+  const rid=S.relics[i];if(!rid)return;
+  S.relics.splice(i,1);toast("丢弃 "+RELICS[rid].name,"#c9a0a0");
+  journal("丢弃遗物「"+RELICS[rid].name+"」","sys");render();
+}
+function altarResult(){return S.day%2===1?"break":"great"}
+function useAltar(){
+  const i=S.relics.indexOf("twoface");if(i<0)return;
+  const r=altarResult();S.relics.splice(i,1);S.effects.forced=r;
+  sfx("frenzy");toast("双面祭坛 · 下一锤 = "+RESULT_NAMES[r],"#d8b6f5");
+  journal("🗿 献祭双面祭坛：下一锤被定为「"+RESULT_NAMES[r]+"」","great");render();
+}
+function buyShop(i){
+  const it=S.shop[i];if(!it)return;
+  const c=CONSUMABLES[it.id];if(!c)return;
+  const freeSword=it.id==="ironsword"&&has("underworldpass")&&(S.ironBoughtVisit||0)>=2&&((S.ironBoughtVisit||0)%3===2);
+  if(it.id==="star"){
+    const s=getSword(S.anvilId);
+    if(!s){toast("先把剑放上铁砧","#ff9a6a");return}
+    if(S.frenzyUntil>Date.now()&&S.frenzySword===s.id){toast("入神期间不能用冷星屑","#ff9a6a");return}
+  }
+  if(!freeSword&&S.gold<it.price){toast("金币不足","#ff9a6a");return}
+  if(!freeSword)S.gold-=it.price;
+  sfx("coin");
+  if(c.instant){
+    if(it.id==="ironsword"){
+      const s=makeSword(0,{extra:2});S.swords.push(s);unlockForm(formOf(s).key);
+      S.ironBoughtVisit=(S.ironBoughtVisit||0)+1;
+      journal(freeSword?"冥界常客通行证：第 3 把铁剑免费！":"购入商人的铁剑（同等级普通剑的两倍价值）","sys");
+    }else if(it.id==="creditstand"){
+      S.relicSlots=Math.min(9,(S.relicSlots||8)+1);
+      journal("商人信用架：本局遗物架 +1 格（现 "+S.relicSlots+" 格）","great");
+    }else if(TICKET_CONS.includes(it.id)){
+      const k={tdamage:"damage",tkeep:"keep",tsuccess:"success",tgreat:"great"}[it.id];
+      S.ticketMods=S.ticketMods||{damage:0,keep:0,success:0,great:0};
+      S.ticketMods[k]=(S.ticketMods[k]||0)+1;
+      journal("购入"+c.name+"：本局「"+RESULT_NAMES[k]+"」票永久 +1（共 "+S.ticketMods[k]+"）","sys");
+    }
+  }else{
+    S.consumables[it.id]=(S.consumables[it.id]||0)+1;
+    journal("购入 "+c.name,"sys");
+  }
+  S.shop.splice(i,1);S.shopBought=(S.shopBought||0)+1;
+  if(S.shopTotal&&S.shopBought>=S.shopTotal)grantAch("iwantitall");
+  render();
+}
+/* 失主的水晶球：预览下一锤 */
+function peekResult(odds){
+  let r=Math.random()*100,acc=0;
+  for(const k in odds){acc+=odds[k];if(r<acc)return k}
+  return "keep";
+}
+function previewNext(){
+  const s=getSword(S.anvilId);
+  if(!s||!has("crystalball")){toast("需要铁砧上的剑与水晶球","#ff9a6a");return}
+  if((S.crystalCharges||0)<=0){toast("水晶球充能已耗尽","#ff9a6a");return}
+  S.crystalCharges--;hit("crystalball");
+  const r=peekResult(tickets(s));
+  S.previewResult=r;
+  toast("预 言 · "+RESULT_NAMES[r],"#d8b6f5");sfx("frenzy");
+  journal("🔮 水晶球预言下一锤：「"+RESULT_NAMES[r]+"」（签数改变则失效）","sys");
+  render();
+}
+function useConsumable(id){
+  if(!S.consumables[id])return;
+  const c=CONSUMABLES[id];if(!c||!c.use)return;
+  if(id==="dragonscale"&&!S.anvilId){toast("先把剑放上铁砧","#ff9a6a");return}
+  if(id==="star"){
+    const s=getSword(S.anvilId);
+    if(!s){toast("先把剑放上铁砧","#ff9a6a");return}
+    if(S.frenzyUntil>Date.now()&&S.frenzySword===s.id){toast("入神期间不能用冷星屑","#ff9a6a");return}
+  }
+  S.consumables[id]--;
+  sfx("coin");
+  if(id==="dragonscale"){S.effects.noBreak++;journal("使用裂龙鳞：下一锤不会破坏（无论结果都会消耗）","sys")}
+  if(id==="rewind"){S.rewind++;journal("悔恨的发条：+1 回溯充能（R，碎剑也能救回）","sys")}
+  if(id==="star"){const s=getSword(S.anvilId);s.charges=Math.min(9,(s.charges||0)+3);journal("使用冷星屑：入神充能 +3（"+s.charges+" / 10）","sys")}
+  toast("使用 "+c.name,"#9fd8c6");render();
+}
+function undo(){
+  if(!S.lastSnapshot||S.rewind<=0){toast("没有回溯充能 / 已离开铁砧","#ff9a6a");return}
+  const sn=S.lastSnapshot;
+  let s=getSword(sn.sword.id),restored=false;
+  if(!s){
+    if(!S.lastBroken||S.lastBroken.id!==sn.sword.id){toast("那把剑已经找不回了","#ff9a6a");return}
+    s=S.lastBroken;S.lastBroken=null;restored=true;S.swords.push(s);
+  }
+  Object.assign(s,sn.sword);s.loc="anvil";s.burning=false;S.anvilId=s.id;
+  S.gold=sn.gold;S.credits=sn.credits;S.emberBonus=sn.emberBonus;S.stats.broken=sn.broken;
+  S.frenzyUntil=sn.frenzyUntil;S.frenzySword=sn.frenzySword;
+  S.scrapTribute=sn.scrapTribute;S.ticketMods=sn.ticketMods;S.wireUsed=sn.wireUsed;
+  S.ledgerPending=sn.ledgerPending;S.molarPending=sn.molarPending;S.inherit=sn.inherit;
+  S.rewind--;S.lastSnapshot=null;
+  toast(restored?"回 溯 · 碎剑复生":"回 溯","#d8b6f5");
+  journal(restored?"悔恨的发条：碎剑复生，恢复到 +"+s.level:"悔恨的发条：撤销上一次锤击","great");
+  sfx("frenzy");updatePeak(s);render();
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  if(!S)return;
+  // 整页重绘前保留内部滚动位置与按钮焦点，避免日志/遗物明细跳回顶部
+  const scrollKeep=[...document.querySelectorAll("#app .journal,#app .relicdetail")].map(e=>e.scrollTop);
+  const act=document.activeElement, focusA=act&&act.dataset?act.dataset.a:null, focusId=act&&act.dataset?act.dataset.id:null;
+  const quota=todayQuota(),sum=offeringSum();
+  const anvil=getSword(S.anvilId);
+  const odds=tickets(anvil);
+  const frenzyOn=S.frenzyUntil>Date.now();
+  const need=10;
+  const maxSlots=S.relicSlots||8;
+  const rack=S.swords.filter(s=>s.id!==S.anvilId);
+  const furnaceS=S.swords.find(s=>s.burning);
+
+  const head=`<header>
+    <div class="brand"><b class="serif">铸剑纳贡</b><span>FORGETAX · 致敬复刻</span></div>
+    <button class="hstat hstatbtn" data-a="calendar" title="打开契约日历（C）"><label>${S.endless?"无尽锻造":"契约日历"}</label><b class="hot">${S.endless?"第 "+S.day+" 天":"第 "+S.day+" / "+LAST_DAY+" 天"}</b></button>
+    <div class="hstat"><label>今日配额</label><b class="${sum>=quota?"hot":""}">${fmt(quota)} G</b></div>
+    <div class="hstat" title="累计失手次数：欠贡划掉一道警告，足额上贡不会清零；累计 3 道即被巨龙吞下"><label>巨龙怒火</label><div class="fury">${[0,1,2].map(i=>`<i class="${i<S.fury?"on":""}"></i>`).join("")}</div></div>
+    <div class="hstat"><label>金币</label><b style="color:var(--gold)">${fmt(S.gold)} G</b></div>
+    <div class="hstat"><label>锻造锤数</label><b>${S.stats.hammers}</b></div>
+    <div class="spacer"></div>
+    <div class="hbtns">
+      <button class="hbtn" data-a="codex">外观图鉴 · 皮肤</button>
+      <button class="hbtn" data-a="profile">档案 · 设置</button>
+      <button class="hbtn" data-a="about">关于原版</button>
+      <button class="hbtn" data-a="legal">版权 · 免责</button>
+      <button class="hbtn" data-a="help">玩法</button>
+      <button class="hbtn" data-a="restart">重开契约</button>
+    </div>
+  </header>`;
+
+  /* 左栏 */
+  const swordRow=s=>{
+    const atAnvil=s.id===S.anvilId,atOff=S.offering.includes(s.id),f=formOf(s);
+    return `<div class="sw ${S.selected===s.id?"sel":""}" data-a="select" data-id="${s.id}">
+      ${swordSVG(s,42)}
+      <div class="info"><div class="nm">${swordName(s)}</div>
+        <div class="sub"><span>${fmt(swordValue(s))} G</span>
+          ${s.heated?'<span class="tag hot">烧红</span>':'<span class="tag cold">冷坯</span>'}
+          <span class="tag">充能 ${s.charges}/${need}</span>
+          <span class="formtag" title="外观由历史最高等级 +${f.peak} 决定">${f.peak>=15||s.merchant?f.famName:"隐藏分支"}</span>
+          ${atAnvil?'<span class="tag hot">铁砧</span>':atOff?'<span class="tag hot">贡台</span>':""}
+        </div>
+      </div>
+      <span style="display:flex;flex-direction:column;gap:3px">
+        ${!atAnvil&&!atOff&&!S.anvilId?`<button class="btn sm" data-a="anvil" data-id="${s.id}">上砧</button>`:""}
+        ${!atAnvil&&!atOff?`<button class="btn sm ghost" data-a="offer" data-id="${s.id}">上贡</button>`:""}
+        ${atOff?`<button class="btn sm ghost" data-a="unoffer" data-id="${s.id}">取回</button>`:""}
+      </span>
+    </div>`;
+  };
+  const left=`<div class="col-left">
+    <div class="card"><h3 class="serif">舱口 · 剑架<small>未上贡者留过夜</small></h3>
+      <div class="swordlist">${rack.length?rack.map(swordRow).join(""):'<div class="emptyline">剑架空了 —— 去幽灵商人处买铁剑</div>'}</div>
+      <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">
+        ${S.selected?`<button class="btn sm ghost" data-a="discard" data-id="${S.selected}">丢弃选中剑 ✕</button>`:""}
+      </div>
+    </div>
+    <div class="card"><h3 class="serif">熔 炉<small>加热可选</small></h3>
+      <div class="furnace"><div class="flame">🜂 🔥 🜂</div>
+        <div class="heatbar"><i id="heatbarFill" style="width:${furnaceS?Math.min(100,furnaceS.heat):0}%"></i></div>
+        <div class="heatmsg" id="heatmsg">${furnaceS?(furnaceS.heated?"已烧红，及时取出":"加热中…"):"选一把新剑加热（前 3 锤免破坏）"}</div>
+        ${!furnaceS
+          ? rack.filter(s=>!s.heated&&!S.offering.includes(s.id)&&s.id!==S.anvilId).slice(0,3).map(s=>`<button class="btn sm" style="margin:3px" data-a="heat" data-id="${s.id}">🔥 加热 ${swordName(s)}</button>`).join("")||'<div style="font-size:10px;color:var(--muted);margin-top:6px">没有可加热的新剑</div>'
+          :`<button class="btn sm" data-a="takeheat" data-id="${furnaceS.id}">取出剑坯</button>`}
+        <div style="font-size:10px;color:var(--muted);margin-top:8px;line-height:1.6">原版当前版：加热并非必需，但炉中加热过的新剑前 3 次锤击不会破坏。烧过头会烧毁。</div>
+      </div>
+    </div>
+  </div>`;
+
+  /* 中栏 */
+  const oddsHtml=["break","damage","keep","success","great"].map(k=>
+    `<div><label class="n-${k}">${RESULT_NAMES[k]}</label><b class="n-${k}">${odds[k].toFixed(1)}%</b>
+      <div class="bar"><i class="n-${k}" style="width:${Math.min(100,odds[k])}%;background:currentColor"></i></div></div>`).join("");
+  const mid=`<div class="col-mid">
+    <div class="card"><h3 class="serif">铁 砧<small>${anvil?formOf(anvil).name+" +"+anvil.level+" · "+fmt(swordValue(anvil))+" G":"等待剑坯"}</small></h3>
+      <div class="anvil ${frenzyOn&&S.frenzySword===S.anvilId?"frenzy":""}" id="anvilBox">
+        <div class="stage" id="anvilStage">
+          ${anvil?`<span class="bigsword" id="bigsword">${swordSVG(anvil,150)}</span><span class="hammer" id="hammer">🔨</span>`
+            :`<div class="placeholder"><b>⚒</b>铁砧空置<br>从左侧剑架选一把剑「上砧」<br><span style="font-size:10px">加热可选：新剑前 3 锤免破坏</span></div>`}
+        </div>
+        ${anvil?`<div class="chargebar">${Array.from({length:need},(_,i)=>`<i class="${i<anvil.charges?"on":""}"></i>`).join("")}</div>
+          <div class="chargelabel" id="frenzyLabel">${frenzyOn?"◆ 入神 "+((S.frenzyUntil-Date.now())/1000).toFixed(1)+"s · 剑不会碎裂":"入神充能 "+anvil.charges+" / "+need+" —— 充满后下一锤触发入神"}</div>
+          ${frenzyOn?`<div class="frenzytime"><i id="frenzyFill" style="width:100%"></i></div>`:""}`
+          :`<div class="chargelabel" style="margin-top:10px">累计锻打 ${need} 次充满充能，下一锤触发入神</div>`}
+      </div>
+      <div class="odds">${oddsHtml}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:7px;text-align:center">锻造手记 · 下一锤精确概率 ${frenzyOn&&anvil&&S.frenzySword===anvil.id?'<span style="color:var(--ember2)">（入神：'+(has("syringe")?"只剩破坏与大成功！":"破坏票堆清空")+'）</span>':""}${anvil&&anvil.heated&&anvil.strikes<3?' · <span style="color:#ffb765">炉火护佑 '+(3-anvil.strikes)+'/3</span>':""}${S.effects.noBreak?' · <span style="color:#9fd8c6">裂龙鳞生效</span>':""}${S.effects.forced?' · <span style="color:#d8b6f5">祭坛：下一锤='+RESULT_NAMES[S.effects.forced]+'</span>':""}</div>
+      <div class="btnrow">
+        <button class="btn primary" data-a="hammer" ${anvil?"":"disabled"}>🔨 挥 锤</button>
+        <button class="btn" data-a="offanvil" ${anvil?"":"disabled"}>从铁砧取下</button>
+        <button class="btn ghost" data-a="undo">R 回溯 ${S.rewind>0?"("+S.rewind+")":""}</button>
+        ${has("crystalball")?`<button class="btn" data-a="preview" ${anvil&&S.crystalCharges>0?"":"disabled"}>🔮 预言下一锤 (${S.crystalCharges||0}/7)</button>`:""}
+        ${has("twoface")?`<button class="btn" data-a="altar">🗿 双面祭坛：下一锤 = ${RESULT_NAMES[altarResult()]}</button>`:""}
+      </div>
+      ${S.previewResult?`<div class="codexstat" style="text-align:center;color:#d8b6f5">🔮 预言：下一锤是「${RESULT_NAMES[S.previewResult]}」${S.crystalCharges>0?" · 签数改变则失效":""}</div>`:""}
+      <div class="consumables">${CONS_IDS.filter(id=>S.consumables[id]>0).map(id=>`<button data-a="usecons" data-id="${id}">${CONSUMABLES[id].ic} ${CONSUMABLES[id].name} ×${S.consumables[id]}</button>`).join("")||'<span style="font-size:10px;color:#5d5350">尚无消耗品 · 幽灵商人每 3 天出现</span>'}</div>
+    </div>
+    <div class="card"><h3 class="serif">锻造手记<small>本局记录</small></h3>
+      <div class="journal">${S.journal.map(j=>`<div class="${j.kind}">${j.msg}</div>`).join("")||'<div>尚无记录</div>'}</div>
+    </div>
+  </div>`;
+
+  /* 右栏 */
+  const relicShopHtml=S.relicShop.length?S.relicShop.map((rid,i)=>{
+    const r=RELICS[rid];
+    const ptxt=S.freeRelic?"免费":((S.credits||0)>0?"剑币 ×1（余 "+S.credits+"）":"🗡 1 把剑");
+    return `<div class="relic ${rid==="fateknife"?"fate":""}" data-a="buyrelic" data-id="${i}"><div class="ic">${r.ic}</div>
+      <div class="tx"><b>${r.name}</b><small>${r.desc}</small></div>
+      <div class="price">${ptxt}</div></div>`;
+  }).join("")+'<div style="font-size:10px;color:var(--muted);margin-top:6px">遗物只收剑或剑币，不收钱；任何等级的剑都等价。持有剑币时优先扣剑币。</div>'
+    :'<div class="emptyline">今日遗物已售罄 / 已选取初始遗物</div>';
+  const slots=Array.from({length:maxSlots},(_,i)=>{
+    const rid=S.relics[i];
+    return `<div class="slot ${rid?"filled":""}" ${rid?`data-a="discardrelic" data-id="${i}" title="${RELICS[rid].name}：${RELICS[rid].desc}"`:""}>${rid?RELICS[rid].ic:""}${rid?`<small>${i+1}</small>`:""}</div>`;
+  }).join("");
+  const shopHtml=S.shop.length?S.shop.map((it,i)=>{
+    const c=CONSUMABLES[it.id];
+    return `<div class="shopitem"><div class="ic">${c.ic}</div><div class="tx"><b>${c.name}</b><small>${c.desc}</small></div>
+      <button class="btn sm" data-a="buyshop" data-id="${i}">${fmt(it.price)} G</button></div>`;
+  }).join(""):`<div class="emptyline">幽灵商人不在（第 ${Math.ceil(S.day/3)*3} 天出现）</div>`;
+  const offList=S.offering.map(id=>{const s=getSword(id);return s?`<span data-a="unoffer" data-id="${id}" style="cursor:pointer">${swordName(s)} · ${fmt(swordValue(s))} G ✕</span>`:""}).join("");
+  const cur=anvil?formOf(anvil):null;
+  const steps=anvil&&anvil.merchant?[2,4,6,8,10,12,14,16,18,20]:[3,6,9,12,15,18,21,24,27,30];
+  const nx=cur?steps.find(v=>v>cur.peak):null;
+  const formCard=`<div class="card"><h3 class="serif">当前形态<small>${SKINS[skinId].n} · 皮肤</small></h3>
+    ${anvil?`<div style="display:flex;gap:14px;align-items:center">${swordSVG(anvil,96)}
+      <div style="flex:1;min-width:0"><div style="font-size:13px;color:var(--ember2)">${cur.name}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">家族 ${cur.famName} · 历史最高 +${cur.peak}</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">${nx?"再锻到 +"+nx+" 换下一形态":"已达最终形态"}</div></div></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:9px;line-height:1.6">外观由历史最高等级决定，损伤掉级不回退；交付通道与隐藏家族在送货时锁定。</div>`
+      :'<div class="emptyline">铁砧上放一把剑，查看它的进化形态</div>'}</div>`;
+  const right=`<div class="col-right">
+    ${formCard}
+    <div class="card"><h3 class="serif">贡 台<small>只算总价值</small></h3>
+      <div class="offering">
+        <div class="sum">${fmt(sum)} <span style="font-size:13px">G</span></div>
+        <div class="quota">今日配额 ${fmt(quota)} G ${sum>=quota?'· <span style="color:var(--green)">已达标</span>':'· 还差 '+fmt(quota-sum)+' G'}</div>
+        <div class="qbar"><i style="width:${Math.min(100,sum/quota*100)}%"></i></div>
+        <div class="offlist">${offList||'<span style="border:none;background:none;color:#6a5d50">贡台空置</span>'}</div>
+        <button class="btn bell" data-a="bell" style="width:100%;margin-top:6px">🔔 敲 铃 结 算</button>
+        <div style="font-size:10px;color:var(--muted);margin-top:7px;line-height:1.6">交够则过关；不足则怒火 +1，<b>累计 3 次</b>即被巨龙吞下（足额上贡只让怒火不再上涨，<b>不会清零</b>）。无论成败，贡品都折算为金币。${!S.endless&&S.day>=LAST_DAY?'<b style="color:#ff8a72">第 24 天敲铃后进入巨龙战，剑架上要留一把最强的剑。</b>':""}</div>
+      </div>
+    </div>
+    <div class="card"><h3 class="serif">遗物售货机<small>${S.freeRelic?"第一天 · 三选一（其余消失）":"每日 3 件 · 1 把剑 = 1 剑币"}</small></h3>
+      <div class="relicshop">${relicShopHtml}</div>
+      ${S.relicShop.length&&!S.freeRelic?`<button class="btn sm ghost" style="margin-top:8px;width:100%" data-a="reroll">${(S.freeRerolls||0)>0?"🎲 重抽箱子（免费 "+S.freeRerolls+" 次）":"🎲 重抽箱子（"+S.rerollCost+" G）"}</button>`:""}
+    </div>
+    <div class="card"><h3 class="serif">遗物架<small>${S.relics.length} / ${maxSlots} 格 · 点击丢弃</small></h3><div class="relicslots">${slots}</div></div>
+    <div class="card"><h3 class="serif">遗物生效明细<small>本局实时核验</small></h3>
+      <div class="oddscmp">当前 ${anvil?"+"+anvil.level+" 剑":"无剑"}：基础破坏率 <b>${breakCurve(anvil?anvil.level:0).toFixed(1)}%</b> → 遗物/入神后 <b>${odds.break.toFixed(1)}%</b> ${frenzyOn&&anvil&&S.frenzySword===anvil.id?"（入神清空破坏票堆）":""}</div>
+      <div class="relicdetail">${S.relics.length?S.relics.map(r=>{
+        const R=RELICS[r],n=S.relicHits[r]||0;
+        return `<div class="rd"><span class="ri">${R.ic}</span><span class="rt"><b>${R.name}</b><small>${R.kind} · ${R.desc}</small></span><span class="rn ${n>0?"hot":""}">${n>0?"生效 "+n+" 次":"待触发"}</span></div>`;
+      }).join(""):'<div class="emptyline">尚无遗物 · 第一天可免费三选一</div>'}</div>
+    </div>
+    <div class="card"><h3 class="serif">幽灵商人<small>每 3 天出现 · 收金币</small></h3>${shopHtml}</div>
+    ${S.doorInstalled?`<div class="card doorcard"><h3 class="serif">工坊之门<small>再战巨龙</small></h3>
+      <div style="font-size:11px;color:#e0c49a;line-height:1.8">已击败巨龙 ${S.dragonWins} 次 · 下次巨龙 HP ${fmt(dragonMaxHp())}</div>
+      <button class="btn sm" style="width:100%;margin-top:8px" data-a="rematch">⚔ 装门 · 再战巨龙</button>
+      <div style="font-size:10px;color:var(--muted);margin-top:7px;line-height:1.6">用剑架上价值最高的剑迎战；巨龙 HP 随上贡要求提高，战后仍可回到无尽锻造。</div></div>`:""}
+  </div>`;
+
+  const foot=`<footer>
+    <span><kbd>空格</kbd> 挥锤</span><span><kbd>E</kbd> 选中剑上砧</span><span><kbd>R</kbd> 回溯</span>
+    <span><kbd>Q</kbd> 消耗品</span><span><kbd>X</kbd> 丢弃选中</span><span><kbd>C</kbd> 日历</span><span><kbd>L</kbd> 版权声明</span><span><kbd>Esc</kbd> 玩法 / 关闭</span>
+    <span id="eventbar">${S.phase==="play"?"每一锤都是赌局，贪一锤就回到解放前":""}</span>
+  </footer>`;
+
+  // 墙上契约日历的常驻进度条：24 格对应 24 天，点击展开完整日历
+  const calByDay={};(S.dayLog||[]).forEach(e=>calByDay[e.d]=e);
+  const strip=`<div class="calstrip" data-a="calendar" title="打开契约日历（C）">
+    <span class="cslabel">${S.endless?"无尽锻造 第 "+S.day+" 天":"契约日历 · 第 "+S.day+" / "+LAST_DAY+" 天"}</span>
+    <span class="csdays">${Array.from({length:LAST_DAY},(_,i)=>{
+      const d=i+1,e=calByDay[d];
+      let c=e?(e.ok?"paid":"miss"):(!S.endless&&d===S.day?"today":"");
+      if(d===LAST_DAY)c+=" boss";
+      return `<i class="${c}" title="第 ${d} 天 · ${fmt(QUOTAS[d-1])} G${e?(e.ok?" · 已缴":" · 失手"):""}"></i>`;
+    }).join("")}</span>
+    <span class="csq">今日 ${fmt(quota)} G</span>
+  </div>`;
+
+  $("#app").innerHTML=head+strip+`<div class="grid">${left}${mid}${right}</div>`+foot+
+    `<div class="notice legallink" data-a="legal" title="查看版权与免责声明（L）">非官方致敬复刻 · 原版为 Steam《ForgeTax》(App 5245810) by GraveYardDev · 免费非商业，代码与素材均为独立实现 · © ${BUILD.date.slice(0,4)} ${BUILD.author} · ${BUILD.version} · <b>版权与免责声明 →</b></div>`;
+  [...document.querySelectorAll("#app .journal,#app .relicdetail")].forEach((e,i)=>{
+    if(scrollKeep[i]!=null)e.scrollTop=scrollKeep[i];
+  });
+  if(focusA&&act&&act.tagName==="BUTTON"){
+    const sel='#app [data-a="'+focusA+'"]'+(focusId?'[data-id="'+focusId+'"]':"");
+    const t=document.querySelector(sel);if(t&&t.focus)t.focus();
+  }
+  saveGame();
+}
+
+/* ---------- 弹层 ----------
+   closeA：可关闭的页面传入右上角 × 的动作名（等价于底部按钮），
+   战斗与结局页不传，避免误触跳过关键流程。 */
+function placeCloseX(){
+  const x=$("#overlayX");
+  if(!x||x.classList.contains("hidden"))return;
+  const o=$("#overlay").getBoundingClientRect(),m=$("#modal").getBoundingClientRect();
+  x.style.top=(m.top-o.top+9)+"px";
+  x.style.left=(m.right-o.left-48)+"px";
+}
+function showOverlay(html,closeA){
+  const m=$("#modal"),x=$("#overlayX");
+  m.innerHTML=html;
+  $("#overlay").classList.remove("hidden");
+  m.scrollTop=0;
+  if(closeA){x.dataset.a=closeA;x.classList.remove("hidden");placeCloseX()}
+  else x.classList.add("hidden");
+}
+function hideOverlay(){$("#overlay").classList.add("hidden");$("#overlayX").classList.add("hidden");S.pendingRelic=null}
+window.addEventListener("resize",placeCloseX);
+function showTitle(){
+  showOverlay(`<h1 class="serif">铸剑纳贡</h1><div class="sub">FORGETAX · A BROWSER TRIBUTE</div>
+    <div style="text-align:center;font-size:11px;color:var(--muted);margin:-10px 0 14px">by ${BUILD.author} · ${BUILD.version}</div>
+    <span class="tagline">已核实原版游戏</span>
+    <div class="verify">
+      <dt>原版名称</dt><dd>ForgeTax（Steam App 5245810），中文亦译「锻剑税 / 铸剑大师」</dd>
+      <dt>开发 / 发行</dt><dd>GraveYardDev（韩国在读大学生 Jeongyu Kim），单人开发</dd>
+      <dt>发售</dt><dd>2026 年 9 月 29 日，Steam 独占（Windows / macOS），国区 ¥15</dd>
+      <dt>类型</dt><dd>黑暗风格第一人称锻造轻度 Rogue / 策略模拟，单人、永久死亡</dd>
+      <dt>网页版</dt><dd>官方未发布网页版；线上可玩版本均为第三方非官方复刻</dd>
+    </div>
+    <div class="quote">「今天的上贡额还差一点。再敲一锤，这把剑也许就够了。前提是它没碎。」<br><span style="font-size:11px;color:var(--muted)">—— Steam 商店页</span></div>
+    <p>你是被巨龙囚禁的铁匠：加热剑坯、放上铁砧、反复挥锤抬升价值，再把剑献上贡台凑够当天的税。<b style="color:var(--ember2)">锤得越多，剑越值钱，碎裂的概率也越高。</b>用剑换遗物改写抽签票堆，三次交不够贡品，就会被龙吞下。</p>
+    <p style="font-size:11px;color:var(--muted)">本作按核实到的原版核心规则（1,000 张票堆 / 五类结果 / 入神 / 进贡 / 遗物以剑为货币 / 配额递增）做界面化还原（巨龙之战为第一人称 3D 近似场景）；剑的 78 个形态按原版进化树还原并配可收集图鉴，另提供 6 款原创皮肤（原版无皮肤系统）。<b style="color:var(--ember2)">结局按 11 月更新后的新结局还原：第 24 天敲铃后迎战巨龙，胜则完成契约并进入无尽锻造，败则死亡结局</b>；契约节奏与配额曲线（24 天，1,800 → 4M G）、81 件遗物与 8 种商人货品均按原版当前版复刻。非官方、非商用。</p>
+    <div class="center"><button class="btn primary" data-a="start">签 下 契 约</button> <button class="btn" data-a="about">核实详情</button> <button class="btn" data-a="legal">版权 · 免责</button></div>`,"start");
+}
+/* ---------- 版权与免责声明 ---------- */
+const BUILD={author:"Emberwright",version:"v1.9.4",date:"2026-12-20"};
+const LEGAL_SHORT=`【非官方致敬复刻声明】本作品为 Steam《ForgeTax 铸剑纳贡》(App 5245810, by GraveYardDev) 的玩家自制非官方致敬复刻，署名 ${BUILD.author}，版本 ${BUILD.version}，与原作者、发行商及 Steam/Valve 无任何隶属、授权、赞助或合作关系。全部代码、SVG 剑形美术、皮肤、音效与文案均为独立创作，未使用原版任何素材；完全免费、非商业、无广告、无内购，仅供个人娱乐与学习交流；完全离线运行，无任何联网或数据上传。原版名称、商标及相关权利归各自权利人所有。支持原版请前往 Steam 购买：https://store.steampowered.com/app/5245810/ 。如权利人提出异议，将立即下架或整改。`;
+function copyLegal(){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(LEGAL_SHORT).then(()=>toast("已 复 制","#9fd8c6"),()=>legacyCopy());
+      return;
+    }
+  }catch(e){}
+  legacyCopy();
+  function legacyCopy(){
+    let ok=false;
+    try{
+      const ta=document.createElement("textarea");
+      ta.value=LEGAL_SHORT;ta.setAttribute("readonly","");
+      ta.style.position="fixed";ta.style.top="-1000px";
+      document.body.appendChild(ta);ta.select();
+      ok=document.execCommand("copy");
+      document.body.removeChild(ta);
+    }catch(e){ok=false}
+    toast(ok?"已 复 制":"复制失败 · 请手动选取","#9fd8c6");
+  }
+}
+function showLegal(){
+  showOverlay(`<h1 class="serif" style="font-size:24px">版权与免责声明</h1><div class="sub">COPYRIGHT & DISCLAIMER · ${BUILD.version} · ${BUILD.date}</div>
+    <div class="legalbox"><b>一句话声明</b>　本作品是玩家自制的<b>非官方致敬复刻</b>，与原版开发者、发行商及平台方无任何隶属、授权、赞助或合作关系；仅供个人非商业娱乐与学习交流，完全免费，无广告、无内购、无账号、无需登录；<b>不上传任何数据、不联网</b>（本 GitHub Pages 版本为纯离线版，无任何联网功能；如需提交反馈请前往官方在线版）。<b>原版名称及相关商标的权利归各自权利人所有。</b></div>
+    <div class="verify">
+      <dt>署名</dt><dd>${BUILD.author}</dd>
+      <dt>版本</dt><dd>${BUILD.version} · 发布于 ${BUILD.date}</dd>
+      <dt>许可</dt><dd>自己玩、改代码、分享给别人都行；不能拿去赚钱，也不含原版名称与素材的授权</dd>
+    </div>
+    <div class="legal">
+      <h4>一、原作权利归权利人</h4>
+      <ul>
+        <li>《ForgeTax》（Steam App 5245810，2026-09-29 发售）由 <b>GraveYardDev</b> 独立开发并发行。原版的程序代码、3D 模型 / 贴图 / UI 美术、音乐音效、宣传素材、商店与剧情文本，以及名称、标识等商标与商业标识，权利均归 GraveYardDev 或相应权利人所有。</li>
+        <li>本复刻<b>不主张上述任何内容的权利，也未获得授权</b>；页面中出现 ForgeTax / GraveYardDev 字样，仅用于客观指明致敬对象与核实来源（描述性使用）。Steam / Valve 与本项目无关。</li>
+      </ul>
+      <h4>二、本作品的原创部分</h4>
+      <ul>
+        <li>单个 index.html 中的全部 HTML / CSS / JavaScript 代码、13 种自绘 SVG 剑形轮廓、第一人称 CSS 3D 巨龙战场、6 款原创皮肤、Web Audio 合成音效、界面排版与原创说明文案，以及契约日历、成就、巨龙战、无尽模式等原创扩展，均为<b>独立编写与绘制</b>。</li>
+        <li><b>未复制、未嵌入、未分发原版任何代码、模型、贴图、字体、音乐、音效或文本素材</b>；游戏本体零外部依赖（无外链图片 / 字体、无 Service Worker），可完全离线运行；本 GitHub Pages 版本无任何联网或数据上传。</li>
+        <li>玩法规则、概率机制、票堆数值、配额曲线与天数节奏属于<b>思想 / 规则 / 操作方法</b>层面，按「保护表达、不保护思想」的原则，不视为对原作表达的复制；本复刻按公开资料做近似实现，<b>不保证与原版完全一致</b>。</li>
+        <li>原创部分的权利归 <b>${BUILD.author}</b> 所有：允许个人以非商业方式使用、修改与分享本文件；此许可<b>不包含也不授予原版品牌与原作资产的任何权利</b>。</li>
+      </ul>
+      <h4>三、引用、命名与整改入口</h4>
+      <ul>
+        <li>为说明来源与还原设定，页面保留少量按原版还原的命名与短句引用（如商店页一句引文、形态名、成就名）。这些内容的权利仍归原权利人，本复刻不对其主张权利。</li>
+        <li>若权利人认为任何表述、命名或内容不当，可经由本复刻发布页面或 Steam 官方渠道向发布者提出；<b>一经收到权利人异议，将立即下架、删除或整改相关页面与文件</b>。本页即为该通知与说明入口。</li>
+      </ul>
+      <h4>四、免责条款</h4>
+      <ul>
+        <li>本作品按<b>「现状」提供</b>，不提供任何明示或默示担保，不对内容准确性、完整性、持续可用性与设备兼容性作承诺。</li>
+        <li>存档、设置、图鉴、成就、战绩等数据仅保存在使用者本机浏览器的 localStorage 中，<b>不上传、不联网、不同步</b>；清除浏览器数据、更换设备或浏览器均可能导致丢失，作者不承担数据丢失、设备损坏或任何间接损失的责任。
+        <li>本 GitHub Pages 版本为<b>纯离线版</b>：不含任何联网功能、不加载外部 SDK、不上传任何数据；官方在线版设有「反馈 · 建议」入口（仅作者可见），地址：https://forge-tribute-game.app.workbuddy.host/?sharecode=GPNMAZCWKC 。</li></li>
+        <li>本说明为常识性说明，<b>不构成正式法律意见</b>；如需公开发布、上架平台或商业使用，请自行咨询专业律师并取得权利人书面授权。因公开发布、二次传播、商业化或违反平台规则所产生的后果，由使用者自行承担。</li>
+      </ul>
+      <h4>五、建议使用方式</h4>
+      <ul>
+        <li><b>可以：</b>本机自玩、发给朋友、制作有原创解说与字幕的非商业录屏并注明来源、在视频或页面简介附上本页的短版声明。</li>
+        <li><b>需先取得授权：</b>挂广告、收费、上架小游戏平台、参赛、作为商业产品宣传，或以「官方 / 正版 / 授权」名义传播；同时须遵守对应平台的资质与审核规则。</li>
+        <li>喜欢这个玩法，建议前往 Steam 购买并支持原版（App 5245810）。</li>
+      </ul>
+      <div class="fine">本页与「关于原版」的核实报告、各处「非官方致敬复刻」标注共同构成本复刻的完整声明。右上角 × / 点击弹层外暗色背景 / Esc 均可关闭本页。</div>
+    </div>
+    <div class="center"><button class="btn" data-a="copylegal">复 制 短 版 声 明</button></div>`,"close");
+}
+function showAbout(){
+  showOverlay(`<h1 class="serif" style="font-size:24px">原版核实报告</h1><div class="sub">VERIFICATION · 2026-12-17</div>
+    <div class="verify">
+      <dt>游戏</dt><dd>ForgeTax / 铸剑纳贡（又译 锻剑税、铸剑大师、铸剑模拟器）</dd>
+      <dt>Steam</dt><dd>App 5245810，2026-09-29 发售，GraveYardDev 独立开发与发行，国区 ¥15 / 美区 $2.99</dd>
+      <dt>成绩</dt><dd>2026-12-10 官方宣布销量突破 70 万份，开放官方 Discord；Steam 整体约 62% 好评</dd>
+      <dt>平台</dt><dd>仅 Steam（Windows / macOS）。<b>无官方网页版</b>；gameitchio、hunted.space 等均为第三方非官方复刻；微信小游戏 / TapTap《铸剑大师模拟器》等为国内相似竞品</dd>
+    </div>
+    <p><b style="color:var(--ember2)">核实到的核心规则（当前版本，11 月更新后）：</b></p>
+    <p>① 每天舱口送来 3 把剑，<b>加热为可选</b>——炉中加热过的新剑前 3 锤不会破坏；② 每锤从 <b>1,000 张票</b>的牌堆抽 1 张，基础票 9 Break / 3 Damage / 5 Hold / 11 Success / 2 Great，Break 堆按等级加权（+5 29.7%、+10 46.7%、+15 54.5%、+30 72%），其余四堆按 3:5:11:2 分剩余；③ 同一把剑 10 次充能触发「入神」，4 秒内清空破坏票堆；④ 剑上贡台只算总价值，敲铃结账，当前版契约 <b>24 天</b>（4 月 15 日 1,800 G → 5 月 8 日 4M G，逐日精确配额），3 次不足即死；⑤ 遗物以「剑 / 剑币」为货币，8 格上限（信用架可加到 9 格），原版共 81 件（80 件商店 + 1 件融合），Day 2 / 8 / 16 分批上架，分改票 / 减破坏率乘算 / 保护 / 入神 / 价值 / 经济等类；⑥ 幽灵商人每 3 天出现，8 种货（裂龙鳞、悔恨的发条、冷星屑、四种单票券、商人信用架）并兼卖铁剑。</p>
+    <p><b style="color:var(--ember2)">遗物技能核验（本次复查重点）：</b>加票类遗物会<b>稀释破坏份额</b>（弯钉 +4 成功票使 +15 破坏率 54.5%→50.1%）；减票类直接削 Break 堆（铁环 −2 → 48.2%）；减破坏率类在加权后<b>乘算</b>（黑结 −15%）；保护类是独立层，抽到 Break 后才改写结果；<b>「悔恨的发条」是商人消耗品而非货架遗物</b>，R 键撤销上一锤，<b>碎掉的剑也能救回</b>（离开铁砧前有效）。</p>
+    <p><b style="color:var(--ember2)">剑外观核实：</b>原版<b>没有皮肤 / 稀有度配色</b>，外观唯一来源是强化等级的进化树：+0~+8 所有送货剑共用，+9 起按送货通道分三种造型，+15 按送货时掷出的隐藏 50/50 进入家族，每 3 级一换（旧资料为 2 级一换），共约 102 个具名形态、10 条外观线；外观由历史最高等级决定，损伤不回退，+20 封顶（粉丝库现版写 +30 终形）。官方 10 月更新新增送葬剑并明确「可在图鉴收集 +0 到 +20 的进化外观」、强化新外观录入提示与音效；入神时剑变炫彩（「彩虹剑」），官方另说明视觉特效不影响尺寸判定。</p>
+    <p><b style="color:var(--ember2)">结局核实（11 月大型更新后）：</b>官方新增专用战斗场景、招式、音乐、演出与<b>全新结局</b>。第 24 天上贡后进入巨龙战，用自锻最强剑迎战（剑值决定伤害，+30 终形带专属能力，首次玩家 1,000 HP / 龙 4,000 HP），赢下即完成契约（成就 Clocking Out，描述已改为"击败巨龙并完成契约"），可进入 Endless Mode 并在铁匠铺装门再战；输掉或 3 次上贡失败为死亡结局（成就 Now Hiring），遗物「巨龙赦免状」可免死一次。<b>无真结局 / 隐藏结局</b>，社区传闻已辟谣；开发者刻意不剧透剧情，只确认有一张显示契约结束日期的通关画面。旧版 21 天存档需切 Steam legacy 分支。</p>
+    <p style="font-size:11px;color:var(--muted)">来源：Steam 商店页、官方更新公告、ForgeTax.tools 粉丝数据库（同步至 12 月 5 日补丁）、游民星空与中文攻略。本复刻的遗物与形态造型为独立设计，机制分类与数值曲线按上述规则近似实现；皮肤为本复刻原创扩展。</p>`,"close");
+}
+function showHelp(){
+  showOverlay(`<h1 class="serif" style="font-size:24px">玩法与操作</h1><div class="sub">HOW TO FORGE</div>
+    <p><b style="color:var(--ember2)">一天的流程：</b>从左侧剑架选剑 →（可选）熔炉加热，前 3 锤免破坏 → 「上砧」→ 看锻造手记概率 → 反复挥锤 → 「上贡」→ 敲铃结算。</p>
+    <p><b style="color:var(--ember2)">关键机制：</b>价值 = 320 × 1.5^等级 × 大成功累积倍率。充能满 10 格后触发入神，数秒内破坏票堆清空，剑身变为炫彩。遗物用任意一把剑或 1 枚剑币兑换（等级无所谓），原版共 81 件、基础 8 格（信用架可加到 9 格），第 2 / 8 / 16 天分批上架；<b>右侧「遗物生效明细」可实时看到每件遗物生效了几次、把破坏率从多少改到多少</b>。商人每 3 天来一次，第 3 天起售「裂龙鳞」与「悔恨的发条」，第 6 天起加「冷星屑」与四种单票券，第 18 天起加「商人信用架」，并兼卖铁剑。</p>
+    <p><b style="color:var(--ember2)">剑的外观：</b>点顶栏「外观图鉴 · 皮肤」切换 6 款配色皮肤（本复刻原创，原版无皮肤系统，不影响数值）并查看 78 个形态的收集进度。形态按原版进化树还原：+0~+8 共用 → +9 按交付通道分 3 类 → +15 揭示隐藏家族（6 普通 + 3 商人线），之后每 3 级换一个造型，且越靠后的形态剑身越厚重（描边与血槽泛光、护手生翼，终形带光环）；外观由<b>历史最高等级</b>决定，损伤掉级不会退回旧造型。</p>
+    <p><b style="color:var(--ember2)">结局与巨龙战：</b>第 24 天（5 月 8 日）敲铃后不是结束，而是<b>巨龙战</b>——贡台上的剑会被收走，剑架上留下的最强剑就是你的武器（剑值越高伤害越高，最终形态有专属技能）。巨龙会轮用你上贡过的剑的招式，蓄力约 2.6 秒出招；<kbd>空格</kbd> 挥剑、<kbd>G</kbd> 格挡（1.6 秒窗口、减伤 80%）、<kbd>F</kbd> 终形技能。赢下即完成契约并解锁遗物「镰刀与锤子」，可进入<b>无尽锻造</b>（第 25 天起配额自 4M G 每日 +30%）并在工坊之门再战巨龙（胜恢复 1 道警告，败损失 1 道）；输掉或怒火累计满 3 次都是死亡结局（怒火不会因足额上贡而清零）。</p>
+    <p><b style="color:var(--ember2)">操作：</b><kbd>空格</kbd> 挥锤 / 龙战挥剑 · <kbd>E</kbd> 选中剑上砧 · <kbd>R</kbd> 回溯（需消耗品充能）· <kbd>Q</kbd> 使用消耗品 · <kbd>X</kbd> 丢弃选中剑 / 遗物 · <kbd>C</kbd> 或点顶栏「契约日历」查看墙上日历（24 天配额、每日结算、商人到访、巨龙战）· <kbd>L</kbd> 或点底部声明行查看版权与免责声明（页内可复制短版声明用于视频简介）· <kbd>Esc</kbd> 开关本页。鼠标点击同样可用；<b style="color:var(--ember2)">任意说明页右上角的 ×、点击弹层外的暗色背景或按 Esc 都可立即关闭</b>，不用滚到最底下。</p>`,"close");
+}
+function showCodex(){
+  const entries=codexEntries();
+  const skins=SKIN_IDS.map(id=>{
+    const sk=SKINS[id];
+    return `<button class="skinbtn ${id===skinId?"on":""}" data-a="skin" data-id="${id}"><span class="swatches"><i style="background:${sk.b1}"></i><i style="background:${sk.b2}"></i><i style="background:${sk.b3}"></i></span>${sk.n}</button>`;
+  }).join("");
+  const grpDefs=[["共用与通道",["basic","lane"]],...Object.keys(FAMILIES).map(f=>[FAMILIES[f].n+(FAMILIES[f].m?" · 商人线":""),[f]])];
+  const groups=grpDefs.map(([title,ids])=>{
+    const es=entries.filter(e=>ids.includes(e.fam));
+    const got=es.filter(e=>CODEX.includes(e.key)).length;
+    return `<div class="codexgrp"><h4>${title}<small>${got} / ${es.length}</small></h4><div class="codexgrid">${es.map(e=>{
+      const ok=CODEX.includes(e.key);
+      const fake={level:e.peak,peak:e.peak,lane:e.lane||"heavy",family:e.fam,merchant:e.merchant};
+      return `<div class="cx ${ok?"got":""}">${ok?swordSVG(fake,44):'<div style="height:44px;line-height:44px;font-size:22px;color:#3a3030">?</div>'}
+        <div class="cn">${ok?e.n:"未发现"}</div><div class="cl">+${e.peak} ${ok?"已收录":"未解锁"}</div></div>`;
+    }).join("")}</div></div>`;
+  }).join("");
+  showOverlay(`<h1 class="serif" style="font-size:24px">外观图鉴与皮肤</h1><div class="sub">SWORD FORMS &amp; SKINS</div>
+    <p><b style="color:var(--ember2)">皮肤（本复刻原创扩展，原版无皮肤系统）</b>：仅改变剑身配色与材质，不影响任何数值，选择会跨局保留。</p>
+    <div class="skinrow">${skins}</div>
+    <div class="codexstat">图鉴已收录 <b>${CODEX.filter(k=>entries.some(e=>e.key===k)).length} / ${entries.length}</b> 个形态 · 按原版进化树还原：+0~+8 共用 → +9 通道分流 → +15 进入隐藏家族，每 3 级换一形态，商人线每 2 级一形态。外观由<b>历史最高等级</b>决定，损伤不回退；通道与家族在送货时锁定。原版约 102 个具名形态，本复刻收录 ${entries.length} 个。</div>
+    ${groups}
+    <p style="font-size:11px;color:var(--muted);margin-top:14px">图鉴与解锁跨局共用（本地保存）；入神时剑身会变为炫彩效果，与原版「彩虹剑」一致。形态造型为本复刻独立绘制的多层 SVG（倒角高光 / 血槽 / 家纹 / 家族护手 / 缠绳握柄 / 宝石剑首），并随阶段变化：剑身逐阶增厚、描边与血槽泛光、护手生翼，终形带光环与浮游晶屑；非官方素材。</p>`,"close");
+}
+function showPickSword(avail,title,sub){
+  showOverlay(`<h1 class="serif" style="font-size:22px">${title}</h1><div class="sub">${sub}</div>
+    <div class="swordlist">${avail.map(s=>`<div class="sw" data-a="paysword" data-id="${s.id}">${swordSVG(s,42)}
+      <div class="info"><div class="nm">${swordName(s)}</div><div class="sub"><span>${fmt(swordValue(s))} G</span><span class="tag">充能 ${s.charges}</span></div></div>
+      <span style="color:var(--gold);font-size:11px">兑换 →</span></div>`).join("")}</div>`,"closepick");
+}
+/* ---------- v1.9.2 · 3D 巨龙巢穴：自绘 SVG 部件 + CSS 3D 场景 ---------- */
+function d3HeadSVG(){return `<svg width="230" height="200" viewBox="0 0 230 200" aria-label="巨龙">
+ <defs>
+  <linearGradient id="dgh" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#b04b34"/><stop offset=".42" stop-color="#732a20"/><stop offset="1" stop-color="#260e0d"/></linearGradient>
+  <linearGradient id="dgbone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6d0a8"/><stop offset=".5" stop-color="#9a7d5c"/><stop offset="1" stop-color="#3a2a20"/></linearGradient>
+  <radialGradient id="dge" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c0"/><stop offset=".38" stop-color="#ffc040"/><stop offset=".75" stop-color="#ff5a12"/><stop offset="1" stop-color="#8c1e08"/></radialGradient>
+  <linearGradient id="dgm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c3627"/><stop offset="1" stop-color="#381411"/></linearGradient>
+ </defs>
+ <g stroke="#1c0a09" stroke-width="2" stroke-linejoin="round">
+  <path d="M62 62 C42 40 30 12 34 4 C48 12 66 30 78 48 Z" fill="url(#dgbone)"/>
+  <path d="M168 62 C188 40 200 12 196 4 C182 12 164 30 152 48 Z" fill="url(#dgbone)"/>
+  <path d="M74 66 C60 52 52 34 54 24 C64 34 76 46 86 56 Z" fill="#5a3a24"/>
+  <path d="M156 66 C170 52 178 34 176 24 C166 34 154 46 144 56 Z" fill="#5a3a24"/>
+  <path d="M115 30 C86 30 62 46 56 74 C50 100 66 118 82 132 L88 160 C96 176 134 176 142 160 L148 132 C164 118 180 100 174 74 C168 46 144 30 115 30 Z" fill="url(#dgh)"/>
+  <path d="M115 36 C92 36 72 50 68 74 L115 76 L162 74 C158 50 138 36 115 36 Z" fill="#c05a3c" opacity=".28"/>
+  <path d="M56 74 L34 62 L52 88 L30 92 L58 104" fill="#6d2b20"/>
+  <path d="M174 74 L196 62 L178 88 L200 92 L172 104" fill="#6d2b20"/>
+  <path d="M78 58 C92 48 106 50 112 58 C100 62 88 64 78 58 Z" fill="#3a1410"/>
+  <path d="M152 58 C138 48 124 50 118 58 C130 62 142 64 152 58 Z" fill="#3a1410"/>
+ </g>
+ <g class="d3eye">
+  <ellipse cx="90" cy="72" rx="13" ry="9" fill="url(#dge)" stroke="#2a0e08" stroke-width="2"/>
+  <ellipse cx="140" cy="72" rx="13" ry="9" fill="url(#dge)" stroke="#2a0e08" stroke-width="2"/>
+  <ellipse cx="90" cy="72" rx="3" ry="8" fill="#260b05"/><ellipse cx="140" cy="72" rx="3" ry="8" fill="#260b05"/>
+ </g>
+ <path d="M96 106 C104 98 126 98 134 106 C130 118 100 118 96 106 Z" fill="#2b0f0c" stroke="#180807" stroke-width="2"/>
+ <ellipse cx="103" cy="106" rx="4" ry="3" fill="#ff8a30" opacity=".75"/><ellipse cx="127" cy="106" rx="4" ry="3" fill="#ff8a30" opacity=".75"/>
+ <g class="d3jaw" stroke="#1c0a09" stroke-width="2">
+  <path d="M86 128 C100 142 130 142 144 128 L140 158 C132 170 98 170 90 158 Z" fill="url(#dgm)"/>
+  <path d="M92 130 L96 146 L102 132 Z M138 130 L134 146 L128 132 Z" fill="url(#dgbone)"/>
+  <path d="M108 136 L113 152 L118 136 Z" fill="url(#dgbone)" opacity=".9"/>
+ </g>
+ <g fill="none" stroke="#e08a5c" stroke-opacity=".22" stroke-width="1.4">
+  <path d="M72 90 q12 8 24 4 M158 90 q-12 8 -24 4 M80 104 q14 10 28 6 M150 104 q-14 10 -28 6"/>
+  <path d="M115 82 l0 20 M104 86 l-3 12 M126 86 l3 12"/>
+ </g>
+</svg>`}
+function d3WingSVG(){return `<svg width="250" height="280" viewBox="0 0 250 280" aria-hidden="true">
+ <defs><linearGradient id="dgw" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#7d3226"/><stop offset=".5" stop-color="#4a1a16"/><stop offset="1" stop-color="#1b0b0b"/></linearGradient></defs>
+ <g stroke="#1b0a09" stroke-width="2.4" stroke-linejoin="round">
+  <path d="M232 14 C190 20 160 52 148 92 L96 176 L60 244 L112 210 L142 152 L168 210 L132 262 L196 216 L206 150 L238 118 Z" fill="url(#dgw)"/>
+  <path d="M232 14 L112 210 M232 14 L196 216 M232 14 L142 152 M232 14 L60 244" fill="none" stroke="#a3543a" stroke-width="5" stroke-opacity=".75"/>
+  <path d="M232 14 L112 210 M232 14 L196 216 M232 14 L142 152 M232 14 L60 244" fill="none" stroke="#e0a271" stroke-width="1.4" stroke-opacity=".45"/>
+ </g>
+ <path d="M232 14 C190 20 160 52 148 92 L96 176" fill="none" stroke="#ff9a55" stroke-opacity=".2" stroke-width="8"/>
+</svg>`}
+function d3TailSVG(){return `<svg width="280" height="180" viewBox="0 0 280 180" aria-hidden="true">
+ <defs><linearGradient id="dgt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a3124"/><stop offset="1" stop-color="#1d0c0b"/></linearGradient></defs>
+ <g stroke="#1b0a09" stroke-width="2.4" stroke-linejoin="round">
+  <path d="M112 -10 C104 40 120 78 152 108 C182 136 214 142 246 130 L262 112 L232 116 C204 120 178 106 158 82 C138 58 132 24 142 -10 Z" fill="url(#dgt)"/>
+  <path d="M246 130 L280 152 L258 106 Z" fill="#e2cda4"/>
+  <path d="M126 34 l-16 -12 l18 26 M138 70 l-18 -8 l20 26 M162 98 l-16 2 l18 18" fill="#5a2119"/>
+ </g>
+</svg>`}
+function d3SceneHTML(w){
+  return `<div class="d3battle" id="d3scene">
+   <div class="d3cam"><div class="d3world" id="d3world">
+    <div class="d3sky"></div><div class="d3floor"></div>
+    <div class="d3wall l"></div><div class="d3wall r"></div><div class="d3bars"></div>
+    <div class="d3brazier l"><i></i><i></i></div><div class="d3brazier r"><i></i><i></i></div>
+    <div class="d3dragon" id="d3dragon">
+      <div class="d3wing wl">${d3WingSVG()}</div><div class="d3wing wr">${d3WingSVG()}</div>
+      <div class="d3tail">${d3TailSVG()}</div>
+      <div class="d3body"></div><div class="d3chest"></div><div class="d3arm l"></div><div class="d3arm r"></div><div class="d3neck"></div>
+      <div class="d3head">${d3HeadSVG()}</div>
+    </div>
+    <div class="d3breath"></div><div class="d3beam"></div><div class="d3shock"></div><div class="d3ring"></div>
+   </div></div>
+   <div class="d3hand" id="d3hand"><div class="d3blade">${w?swordSVG(w,380):""}</div><div class="d3grip"></div><div class="d3slash"></div></div>
+   <div class="d3guardarc"></div><div class="d3sparks" id="d3sparks"></div>
+   <div class="d3flash"></div><div class="d3vignette"></div>
+   <div class="d3hud">
+    <div class="d3top">
+      <div class="d3panel"><h5>铁 匠 · 你</h5><div class="d3hp"><i id="pHp" style="width:100%"></i></div>
+        <div class="d3txt"><span id="pHpTxt">1000 / 1000</span><span id="pShield"></span></div></div>
+      <div class="d3panel dr"><h5>巨 龙</h5><div class="d3hp"><i id="dHp" style="width:100%"></i></div>
+        <div class="d3txt"><span id="dHpTxt"></span><span id="dShield"></span></div></div>
+    </div>
+    <div class="d3charge"><small id="moveHint"></small><div class="d3hp"><i id="dCharge" style="width:0%"></i></div></div>
+    <div class="d3bottom">
+      <div class="d3move" id="d3move"></div>
+      <div class="d3log" id="blog"></div>
+      <div class="d3btns">
+       <button class="btn primary" data-a="attack">⚔ 挥剑（空格）</button>
+       <button class="btn guardbtn" data-a="guard">🛡 格挡（G）</button>
+       <button class="btn skillbtn" id="skillBtn" data-a="skill">✦ 终形技能（F）</button>
+      </div>
+    </div>
+   </div>
+  </div>`;
+}
+/* 一次性演出：移除 → 强制重排 → 加回，用序号避免旧定时器打断新动画 */
+let d3FxSeq=0;
+function d3Play(list,dur){
+  const e=$("#d3scene");if(!e)return;
+  list.forEach(c=>e.classList.remove(c));
+  void e.offsetWidth;
+  list.forEach(c=>e.classList.add(c));
+  const seq=++d3FxSeq;
+  setTimeout(()=>{if(seq===d3FxSeq)list.forEach(c=>e.classList.remove(c))},dur||1100);
+}
+function d3Sparks(n,color){
+  const box=$("#d3sparks");if(!box)return;
+  for(let i=0;i<(n||10);i++){
+    const p=document.createElement("i");
+    const a=Math.random()*Math.PI*2,d=60+Math.random()*220;
+    p.style.setProperty("--dx",(Math.cos(a)*d).toFixed(0)+"px");
+    p.style.setProperty("--dy",(Math.sin(a)*d-40).toFixed(0)+"px");
+    if(color)p.style.background=color;
+    p.style.animation="d3spark "+(0.4+Math.random()*.45).toFixed(2)+"s ease-out forwards";
+    box.appendChild(p);
+    setTimeout(()=>p.remove(),950);
+  }
+}
+const D3_MOVE_FX={
+  "龙尾横扫":"tail","灼热龙息":"breath","潮汐吐息":"breath","亡者吐息":"breath",
+  "城塞下砸":"slam","黎明光束":"beam","锯剑冲刺":"charge","龙牙连斩":"slash",
+  "双生刃":"slash","符文爆炸":"blast","世界树护盾":"shield"
+};
+function d3MoveFx(mv){
+  const k=D3_MOVE_FX[mv&&mv.n]||"breath";
+  const list=["d3fx-"+k];
+  if(k==="breath")list.push("d3fx-flash","d3fx-flyby");
+  if(k==="blast"||k==="slam")list.push("d3fx-flash");
+  if(k==="tail"||k==="slash"||k==="charge")list.push("d3fx-shock");
+  d3Play(list,k==="flyby"?1400:1150);
+  d3Sparks(k==="shield"?8:16,k==="shield"?"#9cf0b4":null);
+}
+function d3AttackFx(){d3Play(["d3fx-slash","d3fx-flash"],520);d3Sparks(9,"#ffe8b0")}
+function d3GuardFx(){d3Play(["d3fx-guard"],760);d3Sparks(12,"#a8dcff")}
+function d3SkillFx(){d3Play(["d3fx-skill","d3fx-shock","d3fx-ring"],1150);d3Sparks(26,"#e8c8ff")}
+function d3ShieldFx(){d3Play(["d3fx-ring","d3fx-shield"],1150);d3Sparks(10,"#9cf0b4")}
+function d3HurtFx(guarded){d3Play([guarded?"d3fx-guard":"d3fx-hurt","d3fx-flash"],620);d3Sparks(guarded?10:18,guarded?"#a8dcff":"#ff7a4a")}
+
+/* ---------- 巨龙之战（契约最后一天敲铃后触发） ----------
+   对齐原版 11 月更新的新结局：用自留最强剑迎战，剑值决定伤害，+30 终形有专属技能，
+   巨龙使用本局上贡过的剑的招式；胜则完成契约并进入无尽模式，败则为死亡结局。 */
+function dragonMaxHp(){return Math.round(4000*(1+0.6*S.dragonWins))}
+function isFinalForm(s){
+  if(!s)return false;
+  const f=formOf(s),F=FAMILIES[f.fam];
+  return !!F&&f.key===f.fam+"/"+(F.forms.length-1);
+}
+function bladeDamage(s){return Math.min(1200,Math.round(60+240*Math.log10(1+swordValue(s)/1000)))}
+function battleMoves(){
+  const extra=[...new Set(S.tributeFamilies)].map(f=>DRAGON_MOVES[f]).filter(Boolean);
+  return BASE_MOVES.concat(extra);
+}
+function bLog(t){if(S.battle)S.battle.log.push(t)}
+function startDragonFight(rematch){
+  if(battleTimer){clearInterval(battleTimer);battleTimer=null}
+  let cands=S.swords.filter(s=>!S.offering.includes(s.id));
+  if(!cands.length){const s=makeSword(0);S.swords.push(s);cands=[s];journal("工坊角落里还剩一把 +0 剑坯","sys")}
+  const w=cands.slice().sort((a,b)=>swordValue(b)-swordValue(a))[0];
+  const hp=dragonMaxHp();
+  S.battle={hp,maxHp:hp,php:1000,maxPhp:1000,pshield:0,dshield:0,weaponId:w.id,
+    dmg:bladeDamage(w),charge:0,guard:false,guardUntil:0,skillCharge:0,
+    lastAtk:0,lastHit:Date.now(),moveIdx:0,moves:battleMoves(),log:[],rematch:!!rematch,turn:0};
+  S.phase="battle";
+  bLog(rematch?"铁匠铺的门被推开，巨龙又来了。":"最后一声铃响过，铁栏后的巨龙站了起来。");
+  bLog("你握住了「"+swordName(w)+"」（"+fmt(swordValue(w))+" G），每击约 "+S.battle.dmg+" 伤害。");
+  if(isFinalForm(w))bLog("✦ 最终形态「"+FINALE_SKILLS[formOf(w).fam].n+"」已就绪，挥剑 6 次后可释放。");
+  if(S.battle.moves.length>2)bLog("巨龙手里转动着你上贡过的剑："+S.battle.moves.slice(2).map(m=>m.n).join("、")+"。");
+  sfx("dragon");renderBattle();
+  battleTimer=setInterval(battleTick,100);
+}
+function battleTick(){
+  const B=S.battle;if(!B||S.phase!=="battle")return;
+  const now=Date.now();
+  if(now-B.lastHit>10000&&B.php<500)B.php=Math.min(500,B.php+0.5);
+  if(B.guard&&B.guardUntil&&now>B.guardUntil)B.guard=false;
+  B.charge+=100/26;
+  if(B.charge>=100){B.charge=0;dragonStrike()}
+  updateBattleBars();
+}
+function dealToDragon(dmg){
+  const B=S.battle;if(!B)return true;
+  const ab=Math.min(B.dshield,dmg);B.dshield-=ab;dmg-=ab;
+  B.hp=Math.max(0,B.hp-dmg);
+  if(B.hp<=0){endBattle(true);return true}
+  return false;
+}
+function dragonStrike(){
+  const B=S.battle;if(!B||S.phase!=="battle")return;
+  const mv=B.moves[B.moveIdx%B.moves.length];B.moveIdx++;B.turn++;d3MoveFx(mv);
+  const guarded=B.guard;
+  if(mv.shield){B.dshield+=mv.shield;bLog("巨龙展开「"+mv.n+"」，获得 "+mv.shield+" 点护盾。");sfx("frenzy");d3ShieldFx();updateBattleBars();return}
+  let dmg=mv.dmg*(mv.hits||1);
+  if(B.guard){dmg=Math.round(dmg*0.2);B.guard=false;B.guardUntil=0;bLog("🛡 剑挡下「"+mv.n+"」，仅受 "+dmg+" 伤害。");sfx("keep")}
+  else{bLog("巨龙「"+mv.n+"」命中：−"+dmg+" HP。");sfx("dragon")}
+  const ab=Math.min(B.pshield,dmg);B.pshield-=ab;dmg-=ab;
+  B.php=Math.max(0,B.php-dmg);B.lastHit=Date.now();
+  if(B.php<=0){endBattle(false);return}
+  d3HurtFx(guarded);updateBattleBars();
+}
+function playerAttack(){
+  const B=S.battle;if(!B||S.phase!=="battle")return;
+  const now=Date.now();if(now-(B.lastAtk||0)<350)return;
+  B.lastAtk=now;
+  bLog("⚔ 挥剑命中 · "+B.dmg+" 伤害"+(B.dshield?"（先削护盾）":"")+"。");
+  sfx("hit");d3AttackFx();
+  if(dealToDragon(B.dmg))return;
+  B.skillCharge=Math.min(6,B.skillCharge+1);
+  updateBattleBars();
+}
+function battleGuard(){
+  const B=S.battle;if(!B||S.phase!=="battle")return;
+  B.guard=true;B.guardUntil=Date.now()+1600;
+  bLog("🛡 举剑格挡（1.6 秒内有效，减伤 80%）");sfx("keep");d3GuardFx();updateBattleBars();
+}
+function useFinale(){
+  const B=S.battle;if(!B||S.phase!=="battle")return;
+  const w=getSword(B.weaponId);
+  if(!w||!isFinalForm(w)){toast("只有最终形态才有专属技能","#ff9a6a");return}
+  if(B.skillCharge<6){toast("还需 "+(6-B.skillCharge)+" 次挥剑充能","#ff9a6a");return}
+  const sk=FINALE_SKILLS[formOf(w).fam]||FINALE_SKILLS.citadel;
+  B.skillCharge=0;bLog("✦ 释放终形技能「"+sk.n+"」！");sfx("great");d3SkillFx();
+  if(sk.shield){B.pshield+=sk.shield;bLog("获得 "+sk.shield+" 点护盾。")}
+  if(sk.heal){B.php=Math.min(B.maxPhp,B.php+sk.heal);bLog("恢复 "+sk.heal+" HP。")}
+  if(sk.dmg)for(let i=0;i<(sk.hits||1);i++)if(dealToDragon(sk.dmg))return;
+  updateBattleBars();
+}
+function endBattle(win){
+  if(battleTimer){clearInterval(battleTimer);battleTimer=null}
+  S.endReason="dragon";
+  const wasRematch=!!(S.battle&&S.battle.rematch);
+  let fresh=false;
+  if(win){
+    S.dragonWins++;S.doorInstalled=true;grantAch("clockingout");
+    if(wasRematch){
+      // 原版：无尽再战胜利恢复 1 道警告
+      S.fury=Math.max(0,S.fury-1);sfx("great");
+      journal("🏆 再战告捷：恢复 1 道警告（怒火 "+S.fury+" / 3）","great");toast("再 战 告 捷 · 怒火 −1","#ffd166");
+      returnToForge();return;
+    }
+    S.phase="won";fresh=unlockEndgameRelic();sfx("great");updateMeta(true);
+  }else if(has("dragonpardon")&&!S.pardonUsed){
+    // 巨龙赦免状：龙战败北也算「任何死因」，返回铁匠铺并保留第 24 天的再战机会
+    S.pardonUsed=true;S.relics=S.relics.filter(r=>r!=="dragonpardon");
+    sfx("great");toast("巨 龙 赦 免","#ffd166");
+    journal("🐉 巨龙赦免状生效：龙口脱险，返回铁匠铺，可再次敲铃挑战","great");
+    returnToForge();return;
+  }else if(wasRematch){
+    // 原版：无尽再战失败扣 1 道警告，扣完即死
+    S.fury++;
+    if(S.fury>=3){S.phase="dead";grantAch("nowhiring");updateMeta(false);sfx("break");render();showEnd(false,"dragon");return}
+    sfx("dragon");journal("再战败北：损失 1 道警告（怒火 "+S.fury+" / 3），退回铁匠铺","break");
+    returnToForge();return;
+  }else{S.phase="dead";grantAch("nowhiring");updateMeta(false);sfx("break")}
+  render();showEnd(win,"dragon",fresh);
+}
+function enterEndless(){
+  S.endless=true;S.day=ENDLESS_START;S.phase="play";S.battle=null;
+  hideOverlay();newDay();
+  journal("—— 契约已了结，无尽锻造开始（第 "+ENDLESS_START+" 天起，配额自 4M G 每日 +30%）——","sys");
+  render();
+}
+function returnToForge(){S.phase="play";S.battle=null;hideOverlay();render()}
+function rematch(){if(S.phase==="play"&&S.doorInstalled)startDragonFight(true)}
+function battleHTML(){
+  const B=S.battle;if(!B)return "";
+  const w=getSword(B.weaponId),f=w?formOf(w):null,fin=w&&isFinalForm(w);
+  const sk=fin?(FINALE_SKILLS[f.fam]||FINALE_SKILLS.citadel):null;
+  return `<h1 class="serif" style="font-size:28px;color:#ff8a72">巨 龙 之 战</h1>
+    <div class="sub">${B.rematch?"工坊之门 · 再战":"第 "+LAST_DAY+" 天 · 最后的上贡之后"} · 第一人称 3D 战场</div>
+    ${d3SceneHTML(w)}
+    <div style="text-align:center;margin-top:6px"><span class="d3tag">⚔ ${w?swordName(w):"赤手空拳"} · ${f?f.name:"—"} · 剑值 ${w?fmt(swordValue(w)):0} G → 每击 ${B.dmg} 伤害</span>
+      ${fin?'<span class="d3tag" style="color:#d9b6ff;border-color:#7a4c9c">✦ 终形专属「'+sk.n+'」</span>':""}</div>
+    <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.8">
+      蓄力过半后按格挡最稳（窗口 1.6 秒，减伤 80%）。巨龙用本局上贡过的剑出招：龙息 / 扫尾 / 下砸 / 冲刺 / 光束 / 连斩，世界树招式给它加护盾。<br>
+      原版：首次战斗玩家 1,000 HP / 巨龙 4,000 HP，10 秒未受伤每秒回 5 HP（上限 500），+30 终形带专属能力，赢下即完成契约。本战场为自绘 CSS 3D + SVG 近似演出。
+    </div>`;
+}
+function renderBattle(){showOverlay(battleHTML());updateBattleBars()}
+function updateBattleLog(){
+  const B=S.battle,box=$("#blog");if(!B||!box)return;
+  box.innerHTML=B.log.slice(-6).map(t=>"<div>"+t+"</div>").join("");box.scrollTop=box.scrollHeight;
+}
+function updateBattleBars(){
+  const B=S.battle;if(!B)return;
+  const pHp=$("#pHp"),dHp=$("#dHp"),ch=$("#dCharge");
+  if(pHp){pHp.style.width=(B.php/B.maxPhp*100)+"%";const t=$("#pHpTxt");if(t)t.textContent=fmt(B.php)+" / "+fmt(B.maxPhp)}
+  if(dHp){dHp.style.width=(B.hp/B.maxHp*100)+"%";const t=$("#dHpTxt");if(t)t.textContent=fmt(B.hp)+" / "+fmt(B.maxHp)}
+  if(ch)ch.style.width=B.charge+"%";
+  const m=$("#moveHint");if(m)m.textContent="蓄力中 · 下一招「"+B.moves[B.moveIdx%B.moves.length].n+"」"+(B.guard?" · 已举剑格挡":"");
+  const dm=$("#d3move");if(dm){const w=getSword(B.weaponId),fin=w&&isFinalForm(w);
+    dm.textContent=(w?swordName(w)+" · ":"")+"每击 "+B.dmg+" 伤害"+(fin?" · 技能充能 "+B.skillCharge+" / 6":"")+(B.guard?" · 🛡 格挡中":"");}
+  const ps=$("#pShield");if(ps)ps.textContent=B.pshield?"🛡 "+B.pshield:"";
+  const ds=$("#dShield");if(ds)ds.textContent=B.dshield?"🐉 护盾 "+B.dshield:"";
+  const sc=$("#skillBtn");if(sc){const w=getSword(B.weaponId);sc.disabled=!(w&&isFinalForm(w)&&B.skillCharge>=6);
+    sc.textContent=(w&&isFinalForm(w))?"✦ 终形技能（F）· "+B.skillCharge+"/6":"✦ 终形技能（F）"}
+  updateBattleLog();
+}
+/* ---------- 墙上的契约日历（原版工坊墙上的日历，点击顶栏「契约日历」或按 C 打开） ---------- */
+function quotaShort(n){
+  const sh=x=>x.toFixed(2).replace(/\.0+$/,"").replace(/(\.\d)0$/,"$1");
+  if(n>=1e15){const e=Math.floor(Math.log10(n));return (n/Math.pow(10,e)).toFixed(2).replace(/\.?0+$/,"")+"E+"+e;}
+  if(n>=1e12)return sh(n/1e12)+"T";
+  if(n>=1e9)return sh(n/1e9)+"B";
+  if(n>=1e6)return sh(n/1e6)+"M";
+  if(n>=999500)return sh(n/1e6)+"M";
+  if(n>=10000)return Math.round(n/1000)+"K";
+  if(n>=1000)return (n/1000).toFixed(1).replace(/\.0$/,"")+"K";
+  return String(n);
+}
+function showCalendar(){
+  const log=(S.dayLog||[]).filter(e=>e.d<=LAST_DAY),byDay={};
+  log.forEach(e=>byDay[e.d]=e);
+  const week=["一","二","三","四","五","六","日"].map(w=>`<div class="calweek">${w}</div>`).join("");
+  const cells=[];
+  for(let d=1;d<=LAST_DAY;d++){
+    const e=byDay[d],isToday=!S.endless&&S.day===d,past=S.endless||d<S.day;
+    let cls="calday",status="",mark="";
+    if(e){cls+=e.ok?" paid":" miss";status=e.ok?"✓ 已缴":"⚠ 失手"}
+    else if(isToday){cls+=" today";status="◈ 今天"}
+    else if(past){cls+=" future";status="—"}
+    else cls+=" future";
+    if(d===3)mark='<span class="calmark">回溯</span>';
+    else if(d%3===0)mark='<span class="calmark">商人</span>';
+    if(d===LAST_DAY){cls+=" boss";mark='<span class="calmark" style="border-color:#8a3a2c;color:#ff8a72">巨龙战</span>'}
+    cells.push(`<div class="${cls}" title="第 ${d} 天 · 配额 ${fmt(QUOTAS[d-1])} G${e?" · 献上 "+fmt(e.s)+" G":""}"><span class="cd">${d}</span><span class="cq">${quotaShort(QUOTAS[d-1])} G</span><span class="cs">${status}</span>${mark}</div>`);
+  }
+  const paid=log.filter(e=>e.ok).length,miss=log.filter(e=>!e.ok).length;
+  const totS=log.reduce((a,e)=>a+e.s,0),totG=log.reduce((a,e)=>a+e.g,0);
+  const head=S.endless?`无尽锻造 第 ${S.day} 天 · 契约 ${LAST_DAY} 天已了结`:`契约第 ${S.day} / ${LAST_DAY} 天 · 还剩 ${LAST_DAY+1-S.day} 天（含今天）`;
+  showOverlay(`<h1 class="serif" style="font-size:24px">契 约 日 历</h1>
+    <div class="sub">CONTRACT CALENDAR · ${head}</div>
+    <div class="codexstat">${LAST_DAY} 天上贡额逐日递增（1,800 → 4M G）· 已缴 <b>${paid}</b> 天 / 失手 <b>${miss}</b> 天 · 累计献上 <b>${fmt(totS)}</b> G，返还 <b>${fmt(totG)}</b> G<br>
+      今日配额 <b>${fmt(todayQuota())}</b> G · 巨龙怒火 <b>${S.fury} / 3</b>${S.carryCredit?" · 结转抵扣 "+fmt(S.carryCredit)+" G":""}</div>
+    <div class="calgrid">${week}${cells.join("")}</div>
+    <div class="callegend"><span><i style="background:#2a1d15;border-color:var(--ember)"></i>今天</span><span><i style="border-color:#4a6b4f"></i>已缴</span><span><i style="background:#1e1213;border-color:#7a3a34"></i>失手</span><span><i style="border-color:#33292a"></i>未到 / 无记录</span><span><i style="border-color:#8a3a2c"></i>巨龙战</span></div>
+    <p style="font-size:11px;color:var(--muted);margin-top:12px">墙上这张日历记着 ${LAST_DAY} 天的上贡额：每格是当天要交的贡品价值，敲铃后会自动记下「已缴 / 失手」。幽灵商人每 3 天到访（标「商人」），第 3 天起售「裂龙鳞」与「悔恨的发条」（回溯充能，碎剑也能救回）。第 ${LAST_DAY} 天（5 月 8 日）敲铃后不是结束，而是<b style="color:#ff8a72">巨龙战</b>——贡台上的剑会被收走，剑架上留下的最强剑就是你的武器。</p>
+    ${S.endless?`<div class="codexstat">契约已了结，现为<b>无尽锻造 第 ${S.day} 天</b>：配额自第 ${ENDLESS_START} 天起每日 +30%（今日 ${fmt(todayQuota())} G）；击败巨龙 ${S.dragonWins} 次${S.doorInstalled?"，工坊之门已安装，可再战（胜恢复 1 道警告，败损失 1 道）":""}。</div>`:""}`,
+  "close");
+}
+
+/* ---------- 档案 / 设置 / 教程 ---------- */
+function applyMotion(){document.body.classList.toggle("reduce-motion",!!SETTINGS.reduceMotion)}
+function showProfile(){
+  const d=loadObj(SAVE_KEY,null);
+  const saveInfo=d&&d.S?`第 ${d.S.day} 天 · ${d.S.endless?"无尽锻造":"契约进行中"} · ${d.S.phase}`:"暂无存档";
+  const achList=Object.keys(ACHIEVEMENTS).map(k=>{
+    const a=ACHIEVEMENTS[k],got=achGot(k);
+    return `<div class="cx ${got?"got":""}" style="min-height:58px;display:flex;flex-direction:column;justify-content:center">
+      <div style="font-size:16px">${got?a.ic:"?"}</div>
+      <div class="cn" style="font-size:9px">${got?a.n:"未解锁"}</div>
+      ${got?"":`<div class="cl" style="font-size:8px">${a.d}</div>`}
+    </div>`;
+  }).join("");
+  showOverlay(`<h1 class="serif" style="font-size:24px">铁 匠 档 案</h1>
+    <div class="sub">PROFILE · ACHIEVEMENTS · SETTINGS</div>
+    <div class="verify">
+      <dt>自动存档</dt><dd>${saveInfo}</dd>
+      <dt>累计局数</dt><dd>${META.runs||0} 局 · 通关 ${META.wins||0} 次</dd>
+      <dt>最高单剑</dt><dd>${fmt(META.best||0)} G · 最远第 ${META.farthest||0} 天</dd>
+      <dt>累计锻打</dt><dd>${META.hammers||0} 锤 · 碎剑 ${META.broken||0} 把</dd>
+      <dt>收集进度</dt><dd>成就 ${ACHIEVED.length}/${Object.keys(ACHIEVEMENTS).length} · 剑形态 ${CODEX.length}/${codexEntries().length} · 遗物 ${SEEN_RELICS.length}/${RELIC_IDS.length}</dd>
+    </div>
+    <div class="btnrow">
+      <button class="btn sm" data-a="savenow">💾 手动保存</button>
+      <button class="btn sm" data-a="loadsave" ${d?"":"disabled"}>📂 读取存档</button>
+      <button class="btn sm ghost" data-a="delsave" ${d?"":"disabled"}>删除存档</button>
+    </div>
+    <div class="codexstat">⚙ 设置　<button class="btn sm" data-a="toggleMute">${SETTINGS.muted?"🔇 已静音 · 点击开启":"🔊 音效开启 · 点击静音"}</button>　<button class="btn sm" data-a="toggleMotion">${SETTINGS.reduceMotion?"动效已减弱 · 点击恢复":"动效正常 · 点击减弱"}</button></div>
+    <h3 class="serif" style="font-size:13px;color:var(--ember2);margin:16px 0 8px">成 就 墙（对齐原版当前版）</h3>
+    <div class="codexgrid">${achList}</div>`,"close");
+}
+const TUT_STEPS=[
+  {t:"欢迎来到铁匠铺",b:"你是被巨龙囚禁的铁匠。契约 24 天，每天要献上足够价值的剑作为贡品；三次交不够，就会被龙吞下。第 24 天之后，还有一场硬仗。"},
+  {t:"第一步 · 熔炉与剑架",b:"左侧剑架每天送来 3 把剑坯。加热是可选的：熔炉加热过的新剑，前 3 锤不会破坏，但烧过头会烧毁。点剑选中，再点「加热」。"},
+  {t:"第二步 · 铁砧与锻造手记",b:"把剑「上砧」后挥锤，每锤抽一次签：破坏 / 损伤 / 维持 / 成功 / 大成功。铁砧上方实时显示下一锤的精确概率——等级越高，破坏率越高。贪一锤可能全没了。"},
+  {t:"第三步 · 上贡与敲铃",b:"贡台只算总价值。凑够当日配额就敲铃结算，贡品折算成金币；不足则巨龙怒火 +1，累计 3 次即被吞下——足额上贡只是不再涨怒火，<b>不会清零</b>。未上贡的剑会留过夜，攒高等级剑滚雪球是关键。"},
+  {t:"最后 · 遗物与巨龙",b:"遗物用「剑」或剑币兑换，售货机处可得；它们改写抽签票堆（原版共 81 件）。攒满 10 格充能会「入神」，数秒内剑不会碎。第 24 天敲铃前，记得在剑架上留一把最强的剑。"}
+];
+let tutStep=0;
+function showTutorial(){
+  const s=TUT_STEPS[tutStep];
+  showOverlay(`<h1 class="serif" style="font-size:24px">${s.t}</h1>
+    <div class="sub">教 程 · ${tutStep+1} / ${TUT_STEPS.length}</div>
+    <div class="quote" style="min-height:76px">${s.b}</div>
+    <div class="center">
+      <button class="btn primary" data-a="tutnext">${tutStep===TUT_STEPS.length-1?"开 始 锻 造":"下 一 步"}</button>
+      <button class="btn ghost" data-a="tutskip">跳过教程</button>
+    </div>`,"tutskip");
+}
+function endTutorial(){lsSet(TUT_KEY,"1");hideOverlay();render()}
+function resumeBattle(){
+  if(!S||S.phase!=="battle"||!S.battle)return;
+  renderBattle();
+  if(battleTimer)clearInterval(battleTimer);
+  battleTimer=setInterval(battleTick,100);
+}
+
+function showSettle(ok,sum,quota,gain){
+  const next=todayQuota();
+  showOverlay(`<h1 class="serif" style="font-size:26px;color:${ok?"#a9e0b8":"#ff7a6a"}">${ok?"贡 品 已 足":"巨 龙 震 怒"}</h1>
+    <div class="sub">第 ${S.day-1} 天结算 · 契约第 ${S.day} 天</div>
+    <div class="verify">
+      <dt>献上价值</dt><dd>${fmt(sum)} G / 配额 ${fmt(quota)} G</dd>
+      <dt>返还金币</dt><dd>+${fmt(gain)} G（当前 ${fmt(S.gold)} G）</dd>
+      <dt>巨龙怒火</dt><dd style="color:${S.fury?"#ff7a6a":"#a9e0b8"}">${S.fury} / 3 ${S.fury?"· "+(ok?"足额上贡不会消除怒火，":"")+"下次失手将再升一级":""}</dd>
+      <dt>明日配额</dt><dd>${fmt(next)} G</dd>
+      ${S.shop.length?'<dt>幽灵商人</dt><dd>已到访，右侧可购买消耗品</dd>':""}
+    </div>
+    <p style="text-align:center;color:${ok?"#a9e0b8":"#e8a89e"}">${ok?"「明天，你还能回到铁砧前。」":"「第三次，我的耐心就到头了。」"}</p>
+    <div class="center"><button class="btn primary" data-a="close">进入第 ${S.day} 天</button></div>`,"close");
+}
+function showEnd(win,reason,fresh){
+  reason=reason||S.endReason||"fury";
+  const B=S.battle, dragonWin=win&&reason==="dragon";
+  const title=dragonWin?"契 约 完 成":(reason==="dragon"?"死 于 巨 龙":"被 巨 龙 吞 下");
+  const sub=dragonWin?(S.endless?"再战告捷 · 巨龙再度伏诛":"24 天契约 · 击败巨龙 · 打卡下班")
+    :(reason==="dragon"?"龙战败北 · 雇佣接班人":"怒火三度燃尽");
+  const badge=dragonWin?"ACHIEVEMENT · CLOCKING OUT"
+    :(reason==="fury"?"ACHIEVEMENT · NOW HIRING":"ENDING · 龙战败北");
+  const w=B?getSword(B.weaponId):null;
+  showOverlay(`<div style="text-align:center"><span class="endbadge">${badge}</span></div>
+    <h1 class="serif" style="font-size:28px;color:${win?"#ffd166":"#ff6a4a"}">${title}</h1>
+    <div class="sub">${sub}</div>
+    <div class="verify">
+      <dt>契约结束</dt><dd>${S.endless?"无尽锻造 第 "+S.day+" 天":"第 "+S.day+" / "+LAST_DAY+" 天"}${dragonWin&&!S.endless?" · 打卡下班":""}</dd>
+      <dt>巨龙战</dt><dd>${B?B.turn+" 回合 · 剩余 "+fmt(B.php)+" HP · 武器「"+(w?swordName(w):"—")+"」":"未触发"}</dd>
+      <dt>击败巨龙</dt><dd>${S.dragonWins} 次${S.doorInstalled?" · 工坊之门已安装，可再战":""}</dd>
+      <dt>累计锻打</dt><dd>${S.stats.hammers} 锤 · 碎剑 ${S.stats.broken} 把 · 大成功 ${S.stats.great} 次</dd>
+      <dt>最高单剑</dt><dd>${fmt(S.stats.best)} G</dd>
+      <dt>遗物构筑</dt><dd>${S.relics.length?S.relics.map(r=>RELICS[r].name).join(" · "):"无"}</dd>
+    </div>
+    <p style="text-align:center">${dragonWin
+      ?"「不要相信巨龙。」——你终于握住了自己锻造的剑，第一次不是为了上贡。<br>契约了结，铁匠铺的门却还开着。"
+      :(reason==="dragon"?"你倒在了自己上贡过的剑招之下。工坊会重新亮起炉火，换一个铁匠再来。":"可惜那把天价剑，碎在了最后一锤。")}</p>
+    ${fresh?'<div class="codexstat">🎖 解锁遗物「镰刀与锤子」（成功 +2 签 / 维持 +1 签，稀释破坏），已加入遗物池并跨局保留；原版此遗物由成就「打卡下班」解锁。</div>':""}
+    ${dragonWin&&!S.endless?'<p style="font-size:11px;color:var(--muted);text-align:center">继续游玩可进入无尽锻造：第 25 天起配额从 4M G 每日 +30%，并可在铁匠铺装门再战巨龙（强度递增；胜恢复 1 道警告，败损失 1 道）。</p>':""}
+    ${!win&&S.endless?'<p style="font-size:11px;color:var(--muted);text-align:center">无尽锻造到此为止（第 '+S.day+' 天 · 配额 '+fmt(todayQuota())+' G）。</p>':""}
+    <div class="endbtns">
+      ${dragonWin&&!S.endless?'<button class="btn primary" data-a="endless">进 入 无 尽 锻 造</button>':""}
+      ${dragonWin&&S.endless?'<button class="btn primary" data-a="return">回 到 工 坊</button>':""}
+      <button class="btn" data-a="restart">再 来 一 局</button>
+    </div>`);
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click",e=>{
+  unlockAudio();
+  // 点击弹层外的暗色背景 = 点右上角 ×（战斗 / 结局页除外）
+  if(e.target&&e.target.id==="overlay"){
+    const x=$("#overlayX");
+    if(x&&!x.classList.contains("hidden"))x.click();
+    return;
+  }
+  const el=e.target.closest("[data-a]");if(!el)return;
+  const a=el.dataset.a,id=el.dataset.id;
+  if(a==="start"){hideOverlay();return}
+  if(a==="about"){showAbout();return}
+  if(a==="legal"){showLegal();return}
+  if(a==="copylegal"){copyLegal();return}
+  if(a==="help"){showHelp();return}
+  if(a==="calendar"){showCalendar();return}
+  if(a==="codex"){showCodex();return}
+  if(a==="profile"){showProfile();return}
+  if(a==="savenow"){saveGame();toast("已 保 存","#9fd8c6");showProfile();return}
+  if(a==="delsave"){clearSave();toast("存档已删除","#ff9a6a");showProfile();return}
+  if(a==="loadsave"){
+    const sv=loadGame();
+    if(sv){
+      if(battleTimer){clearInterval(battleTimer);battleTimer=null}
+      S=sv;hideOverlay();render();
+      if(S.phase==="battle")resumeBattle();
+      else if(S.phase==="won"||S.phase==="dead")showEnd(S.phase==="won",S.endReason);
+      else toast("已 读 取 存 档","#9fd8c6");
+    }
+    return;
+  }
+  if(a==="toggleMute"){SETTINGS.muted=!SETTINGS.muted;saveSettings();showProfile();return}
+  if(a==="toggleMotion"){SETTINGS.reduceMotion=!SETTINGS.reduceMotion;saveSettings();applyMotion();showProfile();return}
+  if(a==="tutnext"){if(tutStep<TUT_STEPS.length-1){tutStep++;showTutorial()}else endTutorial();return}
+  if(a==="tutskip"){endTutorial();return}
+  if(a==="skin"){
+    if(SKINS[id]){skinId=id;try{localStorage.setItem(SKIN_KEY,id)}catch(e){}
+      sfx("coin");showCodex();render()}
+    return;
+  }
+  if(a==="close"){hideOverlay();render();return}
+  if(a==="closepick"){S.pendingRelic=null;hideOverlay();render();return}
+  if(a==="restart"){const q=confirm("重开契约？当前进度将丢失。");if(q){if(battleTimer){clearInterval(battleTimer);battleTimer=null}startGame()}return}
+  if(a==="attack"){playerAttack();return}
+  if(a==="guard"){battleGuard();return}
+  if(a==="skill"){useFinale();return}
+  if(a==="endless"){enterEndless();return}
+  if(a==="return"){returnToForge();return}
+  if(a==="rematch"){rematch();return}
+  if(!S||S.phase!=="play")return;
+  switch(a){
+    case "select":S.selected=Number(id);render();break;
+    case "heat":startHeat(Number(id));break;
+    case "takeheat":takeFromFurnace(Number(id));break;
+    case "anvil":toAnvil(Number(id));break;
+    case "offanvil":fromAnvil();break;
+    case "offer":toOffering(Number(id));break;
+    case "unoffer":backFromOffering(Number(id));break;
+    case "discard":discardSword(Number(id));break;
+    case "hammer":hammer();break;
+    case "undo":undo();break;
+    case "buyrelic":buyRelic(Number(id));break;
+    case "paysword":if(S.pendingRelic!==null)takeRelic(S.pendingRelic,Number(id));break;
+    case "reroll":rerollRelics();break;
+    case "discardrelic":discardRelic(Number(id));break;
+    case "buyshop":buyShop(Number(id));break;
+    case "usecons":useConsumable(id);break;
+    case "altar":useAltar();break;
+    case "preview":previewNext();break;
+    case "bell":ringBell();break;
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(!S)return;
+  const open=!$("#overlay").classList.contains("hidden");
+  if(e.key==="Escape"){
+    if(open){
+      const x=$("#overlayX");
+      if(x&&!x.classList.contains("hidden")){x.click();return}
+      hideOverlay();
+      if(S.phase==="battle"){renderBattle();return}
+      if(S.phase==="won"||S.phase==="dead"){showEnd(S.phase==="won",S.endReason);return}
+      render();
+    }else showHelp();
+    return;
+  }
+  if(S.phase==="battle"){
+    if(e.code==="Space"||e.key==="Enter"){e.preventDefault();playerAttack();return}
+    const bk=e.key.toLowerCase();
+    if(bk==="g"){battleGuard();return}
+    if(bk==="f"){useFinale();return}
+    return;
+  }
+  if(open)return;
+  if(S.phase!=="play")return;
+  if(e.code==="Space"||e.key==="Enter"){e.preventDefault();hammer();return}
+  const k=e.key.toLowerCase();
+  if(k==="e"){
+    const s=getSword(S.selected)||S.swords.find(x=>x.id!==S.anvilId&&!S.offering.includes(x.id));
+    if(s&&!S.anvilId)toAnvil(s.id);else if(s)S.selected=s.id,render();
+  }
+  if(k==="c"){showCalendar();return}
+  if(k==="l"){showLegal();return}
+  if(k==="r")undo();
+  if(k==="q"){const first=CONS_IDS.find(id=>S.consumables[id]>0);if(first)useConsumable(first)}
+  if(k==="x"){
+    if(S.selected){discardSword(S.selected)}
+    else if(S.relics.length){discardRelic(S.relics.length-1)}
+  }
+});
+
+/* ---------- 启动 ---------- */
+function startGame(){
+  S=newState();
+  META.runs=(META.runs||0)+1;saveMeta();
+  spawnSwords(3);
+  S.relicShop=shuffle(DAY1_PICK.slice()).slice(0,3);   // 原版首日：八选三，免费选 1 个
+  S.freeRelic=true;
+  S.shop=[];
+  journal("—— 第 1 天，契约开始 · 配额 "+fmt(QUOTAS[0])+" G ——","sys");
+  journal("舱口送来 3 把剑坯；初始遗物三选一","sys");
+  hideOverlay();render();
+}
+applyMotion();
+const resumed=!PREVIEW&&loadGame();
+if(resumed){
+  S=resumed;
+  hideOverlay();render();
+  if(S.phase==="battle")resumeBattle();
+  else if(S.phase==="won"||S.phase==="dead")showEnd(S.phase==="won",S.endReason);
+}else{
+  startGame();
+  if(location.search.includes("legal"))showLegal();
+  else if(location.search.includes("calendar"))showCalendar();
+  else if(location.search.includes("codex"))showCodex();
+  else if(location.search.includes("battle")){S.day=LAST_DAY;S.tributeFamilies=["holy","worldtree","runeblade"];S.swords.push(makeSword(30,{family:"holy",lane:"heavy"}));startDragonFight(false)}
+  else if(location.search.includes("endless")){S.day=LAST_DAY;S.dragonWins=1;S.doorInstalled=true;S.phase="won";enterEndless();returnToForge()}
+  else if(location.search.includes("profile"))showProfile();
+  else if(location.search.includes("tutorial"))showTutorial();
+  else if(!location.search.includes("play")){
+    if(!lsGet(TUT_KEY))showTutorial();else showTitle();
+  }
+}
+
+</script>
+</body>
+</html>
